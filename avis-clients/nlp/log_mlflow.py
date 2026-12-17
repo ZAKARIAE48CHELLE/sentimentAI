@@ -28,7 +28,7 @@ import yaml
 
 NLP = Path(__file__).resolve().parent
 APP = NLP.parent                      # avis-clients/
-ROOT = APP.parent                     # bigdata-model/ (DVC repo, mlflow.db)
+ROOT = APP.parent                     # sentimentAI/ (DVC repo, mlflow.db)
 MODELS = APP / "models"
 sys.path.insert(0, str(NLP))
 from common import load_splits  # noqa: E402  (same split code as train.py)
