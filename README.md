@@ -55,11 +55,26 @@ Details: [avis-clients/docs/EVALUATION.md](avis-clients/docs/EVALUATION.md).
 Known limitation: the French data has no neutral class. Neutral French sentences tend to come out
 `positif`, and test T3 (neutral review) fails on purpose to show it.
 
+## Getting the data and model files
+
+The large files are not in git. Ask for the two zips (`sentimentAI-data.zip`, `sentimentAI-models.zip`),
+then unzip both **into the repo root**, keeping the folders they contain:
+
+```bash
+git clone https://github.com/ZAKARIAE48CHELLE/sentimentAI.git
+cd sentimentAI
+# unzip sentimentAI-data.zip and sentimentAI-models.zip here
+pip install dvc
+dvc status data/kaggle.dvc Model/sentiment_dataset.csv.dvc   # "up to date" = files match
+```
+
+The training outputs in `artifacts/` are not in the zips; rebuild them with `dvc repro`.
+
 ## Data and experiment versioning
 
 - **DVC.** It versions the raw data and the training outputs (`dvc.yaml`, `dvc.lock`, `params.yaml`).
-  The large files are not in git. No DVC remote is set up yet, so download the Kaggle data into `data/kaggle/`
-  and run `dvc repro` (or add a remote with `dvc remote add` and use `dvc push` / `dvc pull`).
+  The large files are not in git and there is no DVC remote: they are shared as zips (see above),
+  and DVC checks them against the md5 values in the `.dvc` files.
 - **MLflow** (`mlflow.db` + `mlruns/`) has two experiments:
   - `sentiment-comparison`: the DVC pipeline runs (5 models).
   - `avis-clients`: one run per served model, built by `python avis-clients/nlp/log_mlflow.py`.
@@ -79,8 +94,7 @@ cp .env.example .env                 # change the secrets
 docker compose up -d --build         # app http://localhost:5173 · API docs http://localhost:8100/docs
 ```
 
-The model weights (`*.joblib`, XLM-R `hf/`) are not in git. Put them in `avis-clients/models/<version>/`:
-copy them from the training machine, or train them with `avis-clients/nlp/train.py`.
+The model weights come from `sentimentAI-models.zip` (see above).
 Dev users: `admin` / `ADMIN_PASSWORD`, `analyst` / `ANALYST_PASSWORD` (from `.env`).
 
 To rebuild the ML pipeline:
@@ -108,4 +122,3 @@ The app itself (API, roles, CSV rules, Digital Twin and the T1–T8 test map) is
 | `avis-clients/` | The application: `frontend/`, `backend/`, `nlp/`, `models/`, `docker-compose.yml` |
 | `ml/`, `dvc.yaml`, `params.yaml` | DVC multi-model training pipeline (classic sklearn models + XLM-R) |
 | `Model/` | The original training notebook and the Darija dataset (`.dvc`-tracked) |
-| `backend/`, `dashboard/`, `training/`, `tests/`, `Dockerfile`, `docker-compose.yml`, `hadoop.env`, `SentimentAI_Morocco_*` | **Legacy** "SentimentAI Morocco" prototype (Hadoop Streaming + RSS scraping + Leaflet dashboard), kept for reference. The current app does not use it. |
