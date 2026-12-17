@@ -61,7 +61,6 @@ __pycache__/
 /artifacts/
 *.joblib
 *.safetensors
-avis-clients/models/sentiment-xlmr-v1/hf/tokenizer.json
 Model/sentiment_dataset.csv
 Model/test_errors_for_review.csv
 *.log

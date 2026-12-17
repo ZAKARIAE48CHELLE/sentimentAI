@@ -1,0 +1,5 @@
+outs:
+- md5: a1ff5455216dfb1bc0f2e6086f28386c
+  size: 25261397
+  hash: md5
+  path: pipeline.joblib
