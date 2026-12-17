@@ -1,0 +1,52 @@
+{
+  "sklearn": "1.7.2",
+  "best_C": 4.0,
+  "test_accuracy": 0.8089,
+  "test_macro_f1": 0.7585,
+  "train_rows": 43290,
+  "test_rows": 10777,
+  "by_language": [
+    {
+      "language": "darija",
+      "rows": 3858,
+      "accuracy": 0.88,
+      "macro_f1": 0.764
+    },
+    {
+      "language": "darija_or_msa",
+      "rows": 2437,
+      "accuracy": 0.802,
+      "macro_f1": 0.528
+    },
+    {
+      "language": "msa",
+      "rows": 1672,
+      "accuracy": 0.747,
+      "macro_f1": 0.718
+    },
+    {
+      "language": "tunisian_likely",
+      "rows": 1427,
+      "accuracy": 0.916,
+      "macro_f1": 0.614
+    },
+    {
+      "language": "english",
+      "rows": 1347,
+      "accuracy": 0.58,
+      "macro_f1": 0.562
+    },
+    {
+      "language": "french",
+      "rows": 29,
+      "accuracy": 0.966,
+      "macro_f1": 0.964
+    },
+    {
+      "language": "maghrebi_arabizi",
+      "rows": 7,
+      "accuracy": 0.429,
+      "macro_f1": 0.444
+    }
+  ]
+}

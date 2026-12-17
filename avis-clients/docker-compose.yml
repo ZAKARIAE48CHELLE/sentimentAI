@@ -1,0 +1,45 @@
+# Full stack: docker compose up --build   |   DB only (local dev): docker compose up -d db
+# api builds backend/Dockerfile (owned by the backend). If it is missing, run the API locally (see README).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: avis
+      POSTGRES_PASSWORD: avis
+      POSTGRES_DB: avis
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U avis -d avis"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: {context: ./backend, dockerfile: Dockerfile}
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+psycopg://avis:avis@db:5432/avis
+      MODELS_DIR: /models
+      AVIS_NLP_PATH: /nlp
+    volumes:
+      - ./models:/models:ro
+      - ./nlp:/nlp:ro
+    ports: ["8100:8100"]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8100
+    depends_on:
+      db: {condition: service_healthy}
+
+  frontend:
+    image: node:22
+    working_dir: /app
+    volumes: [./frontend:/app, /app/node_modules]
+    environment:
+      VITE_API_URL: http://localhost:8100
+      VITE_POLL: "1"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports: ["5173:5173"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

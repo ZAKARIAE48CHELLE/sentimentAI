@@ -1,0 +1,23 @@
+{
+  "active": "sentiment-v1",
+  "versions": [
+    {
+      "version": "sentiment-v1",
+      "path": "sentiment-v1",
+      "classifier": "svm",
+      "trained_at": "2026-12-17T19:45:04+00:00"
+    },
+    {
+      "version": "sentiment-logreg-v1",
+      "path": "sentiment-logreg-v1",
+      "classifier": "logreg",
+      "trained_at": "2026-12-17T19:45:04+00:00"
+    },
+    {
+      "version": "sentiment-xlmr-v1",
+      "path": "sentiment-xlmr-v1",
+      "classifier": "xlm-roberta",
+      "trained_at": "2026-12-17T18:17:41.854951+00:00"
+    }
+  ]
+}

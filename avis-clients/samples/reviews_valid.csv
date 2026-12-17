@@ -1,0 +1,7 @@
+id,text,date,source,product
+1,"Great product, works perfectly",2026-01-05,web,p1
+2,"Terrible service, never again",2026-01-12,store,p2
+3,Delivered on Monday,2026-02-01,app,p1
+4,Très bon rapport qualité prix,2026-02-14,web,p3
+5,"Produit nul, très déçu",2026-03-02,hespress,p2
+6,Correct sans plus,2026-03-10,,p3

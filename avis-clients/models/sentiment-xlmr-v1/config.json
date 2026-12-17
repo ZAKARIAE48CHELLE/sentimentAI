@@ -1,0 +1,20 @@
+{
+  "model_version": "sentiment-xlmr-v1",
+  "type": "transformer",
+  "weights": "hf",
+  "base_model": "xlm-roberta-base",
+  "labels": [
+    "negatif",
+    "neutre",
+    "positif"
+  ],
+  "id2label_source": {
+    "negative": "negatif",
+    "neutral": "neutre",
+    "positive": "positif"
+  },
+  "max_len": 128,
+  "preprocessing": "raw text (as in fine-tuning); tokenizer only",
+  "trained_at": "2026-12-17T18:17:41.854951+00:00",
+  "training": "1 epoch on ../artifacts/data/train.csv (lr 2e-5, batch 32, fp16, class-weighted loss); see ../params.yaml bert"
+}

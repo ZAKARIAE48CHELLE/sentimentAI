@@ -1,0 +1,82 @@
+"""Observed-data aggregation shared by /sentiment/statistics and the Digital Twin.
+
+shortcut: rows are filtered in SQL then aggregated in Python (portable SQLite/PG, day/week/month without
+dialect-specific date functions); fine up to a few 100k predictions, move to SQL GROUP BY beyond that.
+"""
+from collections import defaultdict
+from datetime import date
+
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
+from app.config import LABELS
+from app.models import Prediction, Review
+
+UNKNOWN = "inconnue"
+
+
+def fetch_rows(db: Session, date_from: date | None = None, date_to: date | None = None, source: str | None = None,
+               product: str | None = None, label: str | None = None, model_version: str | None = None) -> list:
+    q = select(Prediction.label, Review.source, Review.product, Review.period_date, Prediction.model_version,
+               Prediction.low_confidence).join(Review, Review.id == Prediction.review_id)
+    if date_from:
+        q = q.where(Review.period_date >= date_from)
+    if date_to:
+        q = q.where(Review.period_date <= date_to)
+    if source:
+        q = q.where(or_(Review.source.is_(None), Review.source == UNKNOWN) if source == UNKNOWN else Review.source == source)
+    if product:
+        q = q.where(or_(Review.product.is_(None), Review.product == UNKNOWN) if product == UNKNOWN else Review.product == product)
+    if label:
+        q = q.where(Prediction.label == label)
+    if model_version:
+        q = q.where(Prediction.model_version == model_version)
+    return db.execute(q).all()
+
+
+def shares_of(counts: dict[str, int], total: int) -> dict[str, float]:
+    return {k: round(100 * counts[k] / total, 2) if total else 0.0 for k in LABELS}
+
+
+def aggregate(rows) -> dict:
+    counts = {k: 0 for k in LABELS}
+    for r in rows:
+        counts[r.label] += 1
+    total = len(rows)
+    return {"total": total, "counts": counts, "shares": shares_of(counts, total)}
+
+
+def group(rows, key) -> dict[str, dict]:
+    buckets = defaultdict(list)
+    for r in rows:
+        buckets[key(r)].append(r)
+    return {k: aggregate(v) for k, v in sorted(buckets.items())}
+
+
+def period_key(d: date, granularity: str) -> str:
+    if granularity == "month":
+        return d.strftime("%Y-%m")
+    if granularity == "week":
+        y, w, _ = d.isocalendar()
+        return f"{y}-W{w:02d}"
+    return d.isoformat()
+
+
+def statistics(db: Session, filters: dict, granularity: str) -> dict:
+    rows = fetch_rows(db, **filters)
+    agg = aggregate(rows)
+    by_source = group(rows, lambda r: r.source or UNKNOWN)
+    by_model = group(rows, lambda r: r.model_version)
+    series = group(rows, lambda r: period_key(r.period_date, granularity))
+    all_sources = db.execute(select(Review.source).distinct()).scalars().all()
+    all_versions = db.execute(select(Prediction.model_version).distinct()).scalars().all()
+    return {
+        "filters": {**{k: (v.isoformat() if isinstance(v, date) else v) for k, v in filters.items()}, "granularity": granularity},
+        **agg,
+        "low_confidence_count": sum(1 for r in rows if r.low_confidence),
+        "by_source": [{"source": k, "total": v["total"], "counts": v["counts"]} for k, v in by_source.items()],
+        "by_model": [{"model_version": k, "total": v["total"]} for k, v in by_model.items()],
+        "timeseries": [{"period": k, **v["counts"], "total": v["total"]} for k, v in series.items()],
+        "sources": sorted({s or UNKNOWN for s in all_sources}),
+        "model_versions": sorted(all_versions),
+    }

@@ -1,0 +1,298 @@
+{
+  "served": "svm",
+  "test_split": 84423,
+  "models": {
+    "svm": {
+      "n_test": 84423,
+      "accuracy": 0.8147,
+      "macro_f1": 0.8041,
+      "per_class": {
+        "negatif": {
+          "precision": 0.8122,
+          "recall": 0.8143,
+          "f1": 0.8133,
+          "support": 36561
+        },
+        "neutre": {
+          "precision": 0.8128,
+          "recall": 0.7404,
+          "f1": 0.7749,
+          "support": 8331
+        },
+        "positif": {
+          "precision": 0.8174,
+          "recall": 0.8308,
+          "f1": 0.824,
+          "support": 39531
+        }
+      },
+      "per_language_macro_f1": {
+        "darija": {
+          "n": 3853,
+          "macro_f1": 0.7344
+        },
+        "darija_or_msa": {
+          "n": 2433,
+          "macro_f1": 0.789
+        },
+        "english": {
+          "n": 43367,
+          "macro_f1": 0.7958
+        },
+        "french": {
+          "n": 31677,
+          "macro_f1": 0.8335
+        },
+        "msa": {
+          "n": 1663,
+          "macro_f1": 0.6598
+        },
+        "tunisian_likely": {
+          "n": 1423,
+          "macro_f1": 0.912
+        }
+      },
+      "inference": {
+        "single_median_ms": 2.011,
+        "batch_1000_ms": 380.3
+      },
+      "device": "cpu",
+      "confusion_matrix": [
+        [
+          29772,
+          695,
+          6094
+        ],
+        [
+          919,
+          6168,
+          1244
+        ],
+        [
+          5964,
+          726,
+          32841
+        ]
+      ]
+    },
+    "logreg": {
+      "n_test": 84423,
+      "accuracy": 0.7961,
+      "macro_f1": 0.781,
+      "per_class": {
+        "negatif": {
+          "precision": 0.8073,
+          "recall": 0.7923,
+          "f1": 0.7997,
+          "support": 36561
+        },
+        "neutre": {
+          "precision": 0.6546,
+          "recall": 0.8398,
+          "f1": 0.7357,
+          "support": 8331
+        },
+        "positif": {
+          "precision": 0.8253,
+          "recall": 0.7903,
+          "f1": 0.8074,
+          "support": 39531
+        }
+      },
+      "per_language_macro_f1": {
+        "darija": {
+          "n": 3853,
+          "macro_f1": 0.7491
+        },
+        "darija_or_msa": {
+          "n": 2433,
+          "macro_f1": 0.7742
+        },
+        "english": {
+          "n": 43367,
+          "macro_f1": 0.7662
+        },
+        "french": {
+          "n": 31677,
+          "macro_f1": 0.8255
+        },
+        "msa": {
+          "n": 1663,
+          "macro_f1": 0.6915
+        },
+        "tunisian_likely": {
+          "n": 1423,
+          "macro_f1": 0.9092
+        }
+      },
+      "inference": {
+        "single_median_ms": 4.636,
+        "batch_1000_ms": 496.9
+      },
+      "device": "cpu",
+      "confusion_matrix": [
+        [
+          28967,
+          1662,
+          5932
+        ],
+        [
+          654,
+          6996,
+          681
+        ],
+        [
+          6259,
+          2030,
+          31242
+        ]
+      ]
+    },
+    "xlmr": {
+      "n_test": 84423,
+      "accuracy": 0.8601,
+      "macro_f1": 0.8616,
+      "per_class": {
+        "negatif": {
+          "precision": 0.8512,
+          "recall": 0.8548,
+          "f1": 0.853,
+          "support": 36561
+        },
+        "neutre": {
+          "precision": 0.8384,
+          "recall": 0.8965,
+          "f1": 0.8665,
+          "support": 8331
+        },
+        "positif": {
+          "precision": 0.8735,
+          "recall": 0.8573,
+          "f1": 0.8654,
+          "support": 39531
+        }
+      },
+      "per_language_macro_f1": {
+        "darija": {
+          "n": 3853,
+          "macro_f1": 0.7984
+        },
+        "darija_or_msa": {
+          "n": 2433,
+          "macro_f1": 0.8002
+        },
+        "english": {
+          "n": 43367,
+          "macro_f1": 0.8717
+        },
+        "french": {
+          "n": 31677,
+          "macro_f1": 0.8546
+        },
+        "msa": {
+          "n": 1663,
+          "macro_f1": 0.7714
+        },
+        "tunisian_likely": {
+          "n": 1423,
+          "macro_f1": 0.8215
+        }
+      },
+      "inference": {
+        "single_median_ms": 8.198,
+        "batch_1000_ms": 507.5
+      },
+      "device": "cuda fp16",
+      "confusion_matrix": [
+        [
+          31254,
+          793,
+          4514
+        ],
+        [
+          470,
+          7469,
+          392
+        ],
+        [
+          4993,
+          647,
+          33891
+        ]
+      ]
+    },
+    "old_model_final (baseline, possibly inflated)": {
+      "n_test": 84423,
+      "accuracy": 0.5467,
+      "macro_f1": 0.5121,
+      "per_class": {
+        "negatif": {
+          "precision": 0.6725,
+          "recall": 0.5796,
+          "f1": 0.6226,
+          "support": 36561
+        },
+        "neutre": {
+          "precision": 0.2181,
+          "recall": 0.6934,
+          "f1": 0.3319,
+          "support": 8331
+        },
+        "positif": {
+          "precision": 0.7261,
+          "recall": 0.4855,
+          "f1": 0.5819,
+          "support": 39531
+        }
+      },
+      "per_language_macro_f1": {
+        "darija": {
+          "n": 3853,
+          "macro_f1": 0.9908
+        },
+        "darija_or_msa": {
+          "n": 2433,
+          "macro_f1": 0.9782
+        },
+        "english": {
+          "n": 43367,
+          "macro_f1": 0.4267
+        },
+        "french": {
+          "n": 31677,
+          "macro_f1": 0.6062
+        },
+        "msa": {
+          "n": 1663,
+          "macro_f1": 0.996
+        },
+        "tunisian_likely": {
+          "n": 1423,
+          "macro_f1": 0.9828
+        }
+      },
+      "inference": {
+        "single_median_ms": 3.882,
+        "batch_1000_ms": 359.3
+      },
+      "device": "cpu",
+      "confusion_matrix": [
+        [
+          21190,
+          9261,
+          6110
+        ],
+        [
+          1425,
+          5777,
+          1129
+        ],
+        [
+          8896,
+          11444,
+          19191
+        ]
+      ]
+    }
+  }
+}

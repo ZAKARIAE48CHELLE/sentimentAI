@@ -1,0 +1,68 @@
+{
+  "model_version": "sentiment-v1",
+  "classifier": "svm",
+  "n_test": 84423,
+  "accuracy": 0.8147,
+  "macro_f1": 0.8041,
+  "per_class": {
+    "negatif": {
+      "precision": 0.8122,
+      "recall": 0.8143,
+      "f1": 0.8133,
+      "support": 36561
+    },
+    "neutre": {
+      "precision": 0.8128,
+      "recall": 0.7404,
+      "f1": 0.7749,
+      "support": 8331
+    },
+    "positif": {
+      "precision": 0.8174,
+      "recall": 0.8308,
+      "f1": 0.824,
+      "support": 39531
+    }
+  },
+  "per_language_macro_f1": {
+    "darija": {
+      "n": 3853,
+      "macro_f1": 0.7344
+    },
+    "darija_or_msa": {
+      "n": 2433,
+      "macro_f1": 0.789
+    },
+    "english": {
+      "n": 43367,
+      "macro_f1": 0.7958
+    },
+    "french": {
+      "n": 31677,
+      "macro_f1": 0.8335
+    },
+    "msa": {
+      "n": 1663,
+      "macro_f1": 0.6598
+    },
+    "tunisian_likely": {
+      "n": 1423,
+      "macro_f1": 0.912
+    }
+  },
+  "inference": {
+    "single_median_ms": 2.011,
+    "batch_1000_ms": 380.3
+  },
+  "device": "cpu",
+  "leakage_removed": {
+    "val_in_train": 305,
+    "test_in_train": 799,
+    "val_in_test": 35
+  },
+  "split_sizes": {
+    "train": 306908,
+    "val": 33761,
+    "test": 84423
+  }
+}

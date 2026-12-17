@@ -1,0 +1,173 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python ml/prepare.py
+    deps:
+    - path: Model/sentiment_dataset.csv
+      hash: md5
+      md5: 3690e27b3fdaf0d567924ee86ebd23fe
+      size: 9774317
+    - path: data/kaggle
+      hash: md5
+      md5: 8f117565fc9feaf41e87f161afb6abca.dir
+      size: 526829755
+      nfiles: 8
+    - path: ml/prepare.py
+      hash: md5
+      md5: a90e74f500e84ec8f6edfacda7b3eb35
+      size: 3821
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          sentiment140: 100000
+          french_tweets: 100000
+          allocine: 60000
+          twitter_reddit: 100000
+          airline:
+          drop_weak: true
+        seed: 42
+    outs:
+    - path: artifacts/data/test.csv
+      hash: md5
+      md5: 6b1ce546a7123c28ab885bfd9ddbd352
+      size: 16691389
+    - path: artifacts/data/train.csv
+      hash: md5
+      md5: 4af9a458fdc7986b7113228eb09236ed
+      size: 67070313
+  train_classic:
+    cmd: python ml/train_classic.py
+    deps:
+    - path: artifacts/data
+      hash: md5
+      md5: e03ac9886346b8bc8a2b0e734ee503c1.dir
+      size: 83761725
+      nfiles: 3
+    - path: ml/darija_text.py
+      hash: md5
+      md5: a31cfc7d5d495d595a48df494101dd3a
+      size: 1428
+    - path: ml/report.py
+      hash: md5
+      md5: e9ccc85b5ae35d716fba9614fe0cef24
+      size: 1556
+    - path: ml/train_classic.py
+      hash: md5
+      md5: 58b5b8451f931d109ff02b85d8366c38
+      size: 3119
+    params:
+      params.yaml:
+        classic:
+          word_max_features: 150000
+          char_max_features: 200000
+          logreg_C: 4.0
+          svm_C: 0.5
+          nb_alpha: 0.3
+          sgd_alpha: 2e-06
+        seed: 42
+    outs:
+    - path: artifacts/metrics/complement_nb.json
+      hash: md5
+      md5: f5b60c5a1979355d086044d87d547b5a
+      size: 816
+    - path: artifacts/metrics/linear_svm.json
+      hash: md5
+      md5: 1a90ae35818dd444c2bf258541038525
+      size: 814
+    - path: artifacts/metrics/logreg.json
+      hash: md5
+      md5: dd62c101bdc6e024f1d0915785d5c783
+      size: 816
+    - path: artifacts/metrics/sgd.json
+      hash: md5
+      md5: ea628bedcc3e0fc97d0188d7d134f151
+      size: 816
+    - path: artifacts/models/complement_nb.joblib
+      hash: md5
+      md5: af7ddfe63f5a5142c38dcfd958dcba88
+      size: 32570212
+    - path: artifacts/models/linear_svm.joblib
+      hash: md5
+      md5: 5f1ea373266974671ec7ba3ea9d4554a
+      size: 38173607
+    - path: artifacts/models/logreg.joblib
+      hash: md5
+      md5: 319d6497046cae4dd4159bf4dd0d51e5
+      size: 21370372
+    - path: artifacts/models/sgd.joblib
+      hash: md5
+      md5: 8059e7741c2340f50c34434adb617855
+      size: 21370488
+  train_bert:
+    cmd: python ml/train_bert.py
+    deps:
+    - path: artifacts/data
+      hash: md5
+      md5: e03ac9886346b8bc8a2b0e734ee503c1.dir
+      size: 83761725
+      nfiles: 3
+    - path: ml/report.py
+      hash: md5
+      md5: e9ccc85b5ae35d716fba9614fe0cef24
+      size: 1556
+    - path: ml/train_bert.py
+      hash: md5
+      md5: 806f70c274a3f2ce93180100f5b0dc05
+      size: 3932
+    params:
+      params.yaml:
+        bert:
+          model_name: xlm-roberta-base
+          max_len: 128
+          batch_size: 32
+          lr: 2e-05
+          epochs: 1
+          train_rows:
+        seed: 42
+    outs:
+    - path: artifacts/metrics/xlmr.json
+      hash: md5
+      md5: 5e2548ae22ee8e8040f74d1b27000265
+      size: 817
+    - path: artifacts/models/xlmr
+      hash: md5
+      md5: 42ee4d7de70f68745bfdb70a226bd2fd.dir
+      size: 1129307741
+      nfiles: 4
+  compare:
+    cmd: python ml/compare.py
+    deps:
+    - path: artifacts/metrics/complement_nb.json
+      hash: md5
+      md5: f5b60c5a1979355d086044d87d547b5a
+      size: 816
+    - path: artifacts/metrics/linear_svm.json
+      hash: md5
+      md5: 1a90ae35818dd444c2bf258541038525
+      size: 814
+    - path: artifacts/metrics/logreg.json
+      hash: md5
+      md5: dd62c101bdc6e024f1d0915785d5c783
+      size: 816
+    - path: artifacts/metrics/sgd.json
+      hash: md5
+      md5: ea628bedcc3e0fc97d0188d7d134f151
+      size: 816
+    - path: artifacts/metrics/xlmr.json
+      hash: md5
+      md5: 5e2548ae22ee8e8040f74d1b27000265
+      size: 817
+    - path: ml/compare.py
+      hash: md5
+      md5: 2cdc26fdd72b5aa226c4caab32f0e6cb
+      size: 1055
+    outs:
+    - path: artifacts/metrics/best.json
+      hash: md5
+      md5: b98b2192c87241f99c3a9f7a286936e5
+      size: 69
+    - path: artifacts/metrics/comparison.md
+      hash: md5
+      md5: 4f9da4ee85820020bf2fd7566255bd9f
+      size: 1125

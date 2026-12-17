@@ -1,0 +1,282 @@
+{
+  "model_version": "sentiment-v1",
+  "n_test": 84423,
+  "n_errors": 15642,
+  "overall_error_rate": 0.1853,
+  "groups": {
+    "negation": {
+      "detector": "negation words EN/FR/Darija/Arabic (ne/pas, n', not, ma...ch, machi, لا)",
+      "n_test_rows": 24868,
+      "n_errors": 4409,
+      "error_rate": 0.1773,
+      "share_of_all_errors": 0.2819,
+      "examples": [
+        {
+          "text": "@Vixster25 I cant it... gets pissy if I unplug it when its not finished hahaha  ",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "english"
+        },
+        {
+          "text": "لا أحكم على الأشخاص في حالة غضبهم لكني أصدق الذي يقولونه وقتها",
+          "true": "neutre",
+          "pred": "positif",
+          "language": "msa"
+        },
+        {
+          "text": "Emily, on vous manquera ces semaines où vous êtes absent. Amusez-vous pour tous ceux qui ne peuvent pas être à Chicago avec vous.",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "l'a fait! Je me suis fait peur tout en maintenant ma belle bouteille de champagne (gratuite). Merci eurostar!",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "Je ne peux pas dire à quel point mentionné «allocation budgétaire» autorisé à nous emmener dans nos dernières aventures. Reste 2b vu.",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        }
+      ]
+    },
+    "sarcasm_irony": {
+      "detector": "irony markers (yeah right, bravo, merci pour rien, lol/mdr, ?!, 🙄😏🙃, scare quotes)",
+      "n_test_rows": 6624,
+      "n_errors": 1151,
+      "error_rate": 0.1738,
+      "share_of_all_errors": 0.0736,
+      "examples": [
+        {
+          "text": "Encore une fois le cinéma français nombrilistogauchorivegauche-pseudonouvellevaguo 1960 fait son retour (? en ce moment on est gaté entre amours de jeunesses et autres j'aime regarder les nanàs) pour ",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "@twetychic83 ohhhh I had a job int so I got up at 6:30 blah tell your lil bro congrats  even tho I don't know him LOL ",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "english"
+        },
+        {
+          "text": "Tous ces bébés ici, ce n'est pas un mensonge ... lol ils ne veulent tout simplement pas s'occuper du bébé. Ps me suivre",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        },
+        {
+          "text": "@BoomKatt yeah ill help wow ur coming then going  when will you be leaving for good?",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "english"
+        },
+        {
+          "text": "comment peut on dire tant de choses en si peu de mots...Le film est l'histoire d'un deuil et je dois avouer que la pudeur du film et de son actrice Sandrine kiberlain est magnifique....On pourra criti",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        }
+      ]
+    },
+    "emojis": {
+      "detector": "any emoji or ASCII emoticon",
+      "n_test_rows": 3606,
+      "n_errors": 374,
+      "error_rate": 0.1037,
+      "share_of_all_errors": 0.0239,
+      "examples": [
+        {
+          "text": "@SouthwestAir you guys are so amazing for sending people to meet Imagine Dragons #DestinationDragons 😋",
+          "true": "positif",
+          "pred": "neutre",
+          "language": "english"
+        },
+        {
+          "text": "عياااااا راه بدل بامبرز ونعس 😁 😁 😁 😁",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "darija_or_msa"
+        },
+        {
+          "text": "طريقة سرد روعة براافووو من اكثر القصص لي ضراتني بزاااااااااااااااااااااااااف 😭",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "darija"
+        },
+        {
+          "text": "ولد أسفي كاين ♥️👌💕",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "darija"
+        },
+        {
+          "text": "😢😢😢😢histoire magnifique bravou fatima zahra bon continuation ,",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "darija"
+        }
+      ]
+    },
+    "typos_elongations": {
+      "detector": "on RAW text: a letter repeated 3+ times, or digit-in-word (Arabizi-like/typos)",
+      "n_test_rows": 5284,
+      "n_errors": 999,
+      "error_rate": 0.1891,
+      "share_of_all_errors": 0.0639,
+      "examples": [
+        {
+          "text": "Ohhh pssh haha ​​je me sens spécial, j'ai entendu dire qu'il y a un fugitif ce soir que tu vas jouer?",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        },
+        {
+          "text": "@sara3isenough thanks!  i'm hoping that maybe she just has a stomach virus......maybe?  please???? ",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "english"
+        },
+        {
+          "text": "_ci ewww poor you wish you all the best! thank God there is Rolland Garros this month isn`t?! ;P",
+          "true": "neutre",
+          "pred": "negatif",
+          "language": "english"
+        },
+        {
+          "text": "Wooo.  Hot flash.  I shouldn't be this hot when it's only 75 degrees Fahrenheit and the air conditioner is running.  ",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "english"
+        },
+        {
+          "text": "Fkhbark akhti wlaft sotak ndiro hda rasi o kn3ase Wlah hta tblit kan hase bik fhal kathajini o hadchi blanti bih sahbti 😂",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "darija"
+        }
+      ]
+    },
+    "slang_dialect": {
+      "detector": "slang list EN/FR + Darija/Arabizi words; plus every row whose language is darija/arabizi/tunisian",
+      "n_test_rows": 10307,
+      "n_errors": 1653,
+      "error_rate": 0.1604,
+      "share_of_all_errors": 0.1057,
+      "examples": [
+        {
+          "text": "الجيل اللي جاي خاصو يكون واعي باللي مصلحة البلاد و الافراد فوق كل اعتبار عاد نجو لمسألة الترفيه",
+          "true": "neutre",
+          "pred": "positif",
+          "language": "darija"
+        },
+        {
+          "text": "بنكيران صلى الله عليه وسلم",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "darija_or_msa"
+        },
+        {
+          "text": "MDR ouais. C'est pour le frère maintenant. C'est son maintenant. Got rep de la famille",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        },
+        {
+          "text": "Pourquoi le jeudi? Pourquoi pas comme le mercredi? Lol, je dois savoir qui je prends pour pouvoir me raconter mon tour.",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        },
+        {
+          "text": "شكرا سيدي على قيمك و افكارك المتنورة التي اصبحنا في امس الحاجة اليها مع هذه الفضائح البنكيرانية و الشباطية",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "darija_or_msa"
+        }
+      ]
+    },
+    "short_le3_tokens": {
+      "detector": "<= 3 whitespace tokens",
+      "n_test_rows": 4426,
+      "n_errors": 769,
+      "error_rate": 0.1737,
+      "share_of_all_errors": 0.0492,
+      "examples": [
+        {
+          "text": "yea so wassup",
+          "true": "neutre",
+          "pred": "positif",
+          "language": "english"
+        },
+        {
+          "text": "Oh chérie",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "pfft this smokescreen ",
+          "true": "neutre",
+          "pred": "negatif",
+          "language": "english"
+        },
+        {
+          "text": "අයිය ?...",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "البوكوص",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "darija"
+        }
+      ]
+    },
+    "mixed_opinion": {
+      "detector": "contrast connectors (but/mais/par contre/لكن)",
+      "n_test_rows": 11854,
+      "n_errors": 2133,
+      "error_rate": 0.1799,
+      "share_of_all_errors": 0.1364,
+      "examples": [
+        {
+          "text": "modi would have lost nothing but gained lot goodwill thanking earlier governments silly man",
+          "true": "negatif",
+          "pred": "neutre",
+          "language": "english"
+        },
+        {
+          "text": "J'ai plusieurs reproches à faire à ce western mais pas celui dont on le taxe principalement à savoir d'être raciste ; les apaches ne sont certes pas montrés sous leur meilleur jour mais les blancs non",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "Aww. Dann oui, j'aime les concerts. George Strait, je ne suis pas fan de. Mais à chacun leur propre",
+          "true": "negatif",
+          "pred": "positif",
+          "language": "french"
+        },
+        {
+          "text": "Oui, voilà, c'est pourquoi je ne l'ai pas fait et devinez ce que \"bon monsieur\" Est apparu dans ma vie mais il est trop tôt pour dire",
+          "true": "positif",
+          "pred": "negatif",
+          "language": "french"
+        },
+        {
+          "text": "isro scientist said that manmohan singh denied ahead mission and stopped the development but modi has courage take decisions",
+          "true": "neutre",
+          "pred": "positif",
+          "language": "english"
+        }
+      ]
+    }
+  },
+  "limits": "Regex heuristics: groups overlap, sarcasm detector has low recall/precision, typo detector misses non-elongation typos, dialect group partly defined by the dataset language column."
+}

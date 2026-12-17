@@ -1,0 +1,41 @@
+stages:
+  prepare:
+    cmd: python ml/prepare.py
+    deps: [ml/prepare.py, data/kaggle, Model/sentiment_dataset.csv]
+    params: [seed, prepare]
+    outs: [artifacts/data/train.csv, artifacts/data/test.csv]
+
+  train_classic:
+    cmd: python ml/train_classic.py
+    deps: [ml/train_classic.py, ml/report.py, ml/darija_text.py, artifacts/data]
+    params: [seed, classic]
+    outs:
+      - artifacts/models/logreg.joblib
+      - artifacts/models/linear_svm.joblib
+      - artifacts/models/complement_nb.joblib
+      - artifacts/models/sgd.joblib
+    metrics:
+      - artifacts/metrics/logreg.json: {cache: false}
+      - artifacts/metrics/linear_svm.json: {cache: false}
+      - artifacts/metrics/complement_nb.json: {cache: false}
+      - artifacts/metrics/sgd.json: {cache: false}
+
+  train_bert:
+    cmd: python ml/train_bert.py
+    deps: [ml/train_bert.py, ml/report.py, artifacts/data]
+    params: [seed, bert]
+    outs: [artifacts/models/xlmr]
+    metrics:
+      - artifacts/metrics/xlmr.json: {cache: false}
+
+  compare:
+    cmd: python ml/compare.py
+    deps:
+      - ml/compare.py
+      - artifacts/metrics/logreg.json
+      - artifacts/metrics/linear_svm.json
+      - artifacts/metrics/complement_nb.json
+      - artifacts/metrics/sgd.json
+      - artifacts/metrics/xlmr.json
+    outs: [artifacts/metrics/comparison.md: {cache: false}]
+    metrics: [artifacts/metrics/best.json: {cache: false}]

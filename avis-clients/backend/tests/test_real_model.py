@@ -1,0 +1,88 @@
+"""T1/T2/T3 with the real served model. Skipped when models/registry.json is absent."""
+import pytest
+
+from conftest import ROOT
+
+pytestmark = [pytest.mark.real_model,
+              pytest.mark.skipif(not (ROOT / "models" / "registry.json").exists(),
+                                 reason="models/registry.json missing")]
+
+
+@pytest.fixture(scope="module")
+def predictor():
+    from avis_nlp.predictor import SentimentPredictor
+    return SentimentPredictor(ROOT / "models")
+
+
+@pytest.mark.parametrize("text,label", [
+    ("Excellent product, I love it, works perfectly and arrived fast!", "positif"),
+    ("Terrible quality, it broke after one day. Waste of money, very disappointed.", "negatif"),
+    ("The package was delivered on Tuesday.", "neutre"),
+])
+def test_t1_t2_t3_real(predictor, text, label):
+    out = predictor.predict([text])[0]
+    assert out["label"] == label, out
+    assert abs(sum(out["scores"].values()) - 1) < 1e-6
+
+
+def _versions():
+    import json
+    return [v["version"] for v in json.loads((ROOT / "models" / "registry.json").read_text(encoding="utf-8"))["versions"]]
+
+
+@pytest.mark.parametrize("text,label", [
+    ("Excellent product, I love it, works perfectly and arrived fast!", "positif"),
+    ("Terrible quality, it broke after one day. Waste of money, very disappointed.", "negatif"),
+])
+def test_every_registered_model_t1_t2(text, label):
+    from avis_nlp.predictor import SentimentPredictor
+    for version in _versions():
+        out = SentimentPredictor(ROOT / "models", version).predict([text])[0]
+        assert out["label"] == label, (version, out)
+
+
+@pytest.fixture
+def real_client(app):
+    from fastapi.testclient import TestClient
+    from app.deps import get_predictor
+    app.dependency_overrides.pop(get_predictor, None)  # use the real models, not the fake
+    with TestClient(app) as c:
+        yield c
+
+
+def _h(c):
+    import os
+    r = c.post("/auth/login", json={"username": "analyst", "password": os.environ["ANALYST_PASSWORD"]})
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_compare_runs_every_model_and_stores_nothing(real_client):
+    h = _h(real_client)
+    before = real_client.get("/history", headers=h).json()["total"]
+    r = real_client.post("/sentiment/compare", headers=h, json={"text": "Excellent product, I love it!"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert [x["model_version"] for x in body["results"]] == _versions()
+    assert all(x["label"] == "positif" and x["error"] is None for x in body["results"]), body
+    assert body["agreement"] is True
+    assert real_client.get("/history", headers=h).json()["total"] == before  # read-only
+
+
+def test_predict_with_chosen_model_version(real_client):
+    h = _h(real_client)
+    for version in _versions():
+        r = real_client.post(f"/sentiment/predict?model_version={version}", headers=h, json={"text": "Produit cassé, service nul"})
+        assert r.status_code == 200 and r.json()["model_version"] == version, r.text
+    stats = real_client.get("/sentiment/statistics", headers=h).json()
+    assert set(_versions()) <= set(stats["model_versions"])  # statistics can be filtered by model
+
+
+def test_unknown_model_version_404(real_client):
+    r = real_client.post("/sentiment/predict?model_version=nope", headers=_h(real_client), json={"text": "ok"})
+    assert r.status_code == 404 and r.json()["code"] == "MODEL_NOT_FOUND"
+
+
+def test_models_info_lists_all_versions(real_client):
+    info = real_client.get("/models/info", headers=_h(real_client)).json()
+    assert [v["version"] for v in info["versions"]] == _versions()
+    assert all(v["loaded"] and "macro_f1" in v["metrics"] for v in info["versions"])

@@ -1,0 +1,27 @@
+seed: 42
+
+prepare:
+  test_size: 0.2
+  # rows sampled per Kaggle source (null = all)
+  sentiment140: 100000
+  french_tweets: 100000
+  allocine: 60000
+  twitter_reddit: 100000
+  airline: null
+  drop_weak: true   # current dataset: drop keyword-relabeled rows
+
+classic:
+  word_max_features: 150000
+  char_max_features: 200000
+  logreg_C: 4.0
+  svm_C: 0.5
+  nb_alpha: 0.3
+  sgd_alpha: 0.000002
+
+bert:
+  model_name: xlm-roberta-base
+  max_len: 128
+  batch_size: 32
+  lr: 0.00002
+  epochs: 1
+  train_rows: null   # null = all train rows

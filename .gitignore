@@ -47,3 +47,21 @@ backend/data/
 # Hand-labeled evaluation samples
 training/to_label.csv
 training/labeled.csv
+
+mlflow.db
+mlruns/
+mlartifacts/
+*.zip
+__pycache__/
+
+# Large data / model binaries (versioned with DVC + MLflow, not git)
+/data/**
+!/data/**/
+!/data/**/*.dvc
+/artifacts/
+*.joblib
+*.safetensors
+avis-clients/models/sentiment-xlmr-v1/hf/tokenizer.json
+Model/sentiment_dataset.csv
+Model/test_errors_for_review.csv
+*.log

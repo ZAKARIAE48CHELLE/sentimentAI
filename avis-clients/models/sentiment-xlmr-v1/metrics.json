@@ -1,0 +1,58 @@
+{
+  "model_version": "sentiment-xlmr-v1",
+  "classifier": "xlm-roberta-base (fine-tuned)",
+  "n_test": 84423,
+  "accuracy": 0.8601,
+  "macro_f1": 0.8616,
+  "per_class": {
+    "negatif": {
+      "precision": 0.8512,
+      "recall": 0.8548,
+      "f1": 0.853,
+      "support": 36561
+    },
+    "neutre": {
+      "precision": 0.8384,
+      "recall": 0.8965,
+      "f1": 0.8665,
+      "support": 8331
+    },
+    "positif": {
+      "precision": 0.8735,
+      "recall": 0.8573,
+      "f1": 0.8654,
+      "support": 39531
+    }
+  },
+  "per_language_macro_f1": {
+    "darija": {
+      "n": 3853,
+      "macro_f1": 0.7984
+    },
+    "darija_or_msa": {
+      "n": 2433,
+      "macro_f1": 0.8002
+    },
+    "english": {
+      "n": 43367,
+      "macro_f1": 0.8717
+    },
+    "french": {
+      "n": 31677,
+      "macro_f1": 0.8546
+    },
+    "msa": {
+      "n": 1663,
+      "macro_f1": 0.7714
+    },
+    "tunisian_likely": {
+      "n": 1423,
+      "macro_f1": 0.8215
+    }
+  },
+  "inference": {
+    "single_median_ms": 8.198,
+    "batch_1000_ms": 507.5
+  },
+  "device": "cuda fp16"
+}
