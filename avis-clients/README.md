@@ -12,12 +12,22 @@ frontend/  Vite + React + Recharts (port 5173)
    │  JWT bearer
 backend/   FastAPI (port 8100) ── services: classifier, csv_import, analytics, twin
    │                 │
-PostgreSQL (5433)   nlp/avis_nlp  (normalize + SentimentPredictor)  ──>  models/<version>/pipeline.joblib
+PostgreSQL (5433)   nlp/avis_nlp  (normalize + SentimentPredictor)  ──>  models/<version>/
 ```
 
+| Version | Model | Macro F1 |
+|---|---|---|
+| `sentiment-v1` (active) | TF-IDF → calibrated LinearSVC (`pipeline.joblib`) | 0.804 |
+| `sentiment-logreg-v1` | TF-IDF → Logistic Regression (`pipeline.joblib`) | 0.781 |
+| `sentiment-xlmr-v1` | fine-tuned XLM-RoBERTa (`hf/`, `config.json` has `"type": "transformer"`) | 0.862 |
+
+
 - One preprocessing function (`nlp/avis_nlp/preprocess.py::normalize`) is used for training and serving.
-- `models/registry.json` names the active version; each version folder holds the full fitted sklearn
-  Pipeline (TF-IDF + classifier), `config.json`, metrics, confusion matrix and error analysis.
+- `models/registry.json` names the active version and lists all versions. Each version folder holds the
+  model (sklearn Pipeline or Hugging Face weights), `config.json`, metrics and the confusion matrix.
+- Every model is preloaded at startup. `model_version` on predict/batch picks one (unknown version: 404
+  `MODEL_NOT_FOUND`), and `POST /sentiment/compare` runs all models on one text without storing anything.
+  The UI has a model picker, a compare table and a per-model metrics page.
 - If the model cannot load, prediction endpoints return 503 and everything else keeps working.
 
 ## Run
@@ -32,7 +42,11 @@ cd frontend && npm install && npm run dev        # http://localhost:5173
 ```
 API docs: http://localhost:8100/docs. Seeded users: `admin` / `ADMIN_PASSWORD`, `analyst` / `ANALYST_PASSWORD`.
 
-**Full compose**: `docker compose up --build` (needs `backend/Dockerfile`; `models/` and `nlp/` are mounted read-only).
+**Full compose**: `docker compose up -d --build` (CPU PyTorch in the API image; `models/` and `nlp/` are mounted read-only).
+
+**MLflow**: `python nlp/log_mlflow.py` logs one run per model to the experiment `avis-clients`. Each run is linked
+to the train/validation/test dataset versions (checked against the DVC md5 in `dvc.lock`), and the sklearn
+models are registered. View the runs with `mlflow ui --backend-store-uri sqlite:///mlflow.db` from the repo root.
 
 ## Train and evaluate
 
@@ -72,7 +86,8 @@ Errors: `{"detail", "code", "errors"?}`. All endpoints except `/health` and `/au
 |---|---|---|---|
 | POST | /auth/login | 200 | 401, 422 |
 | GET | /auth/me | 200 | 401 |
-| POST | /sentiment/predict | 200 | 401, 422, 503 |
+| POST | /sentiment/predict (`?model_version=`) | 200 | 401, 404, 422, 503 |
+| POST | /sentiment/compare | 200 | 401, 422 |
 | POST | /sentiment/batch (CSV file or JSON) | 201 | 400, 401, 413, 422, 503 |
 | GET | /sentiment/statistics | 200 | 400, 401, 422 |
 | GET | /digital-twin/state | 200 | 401 |

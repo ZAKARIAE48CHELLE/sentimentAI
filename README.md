@@ -1,81 +1,111 @@
-# SentimentAI Morocco
+# SentimentAI — classification intelligente des avis clients
 
-Sentiment and topic monitoring of Moroccan online conversation (French, Arabic, darija/arabizi), built as a
-Big Data pipeline: **Hadoop Streaming (MapReduce) + scikit-learn + FastAPI + Leaflet dashboard**.
+Customer reviews in **English, French and Darija/Arabic** are classified as `positif`, `negatif` or
+`neutre` with a confidence score. The reviews come from one text, a CSV import or a JSON batch. Each
+result is stored, rolled into statistics and a Digital Twin, and can be browsed according to the
+user's role. This implements the cahier des charges "Projet 03"
+(`Cahier_des_charges_Classification_Intelligente_Avis_Clients.pdf`) **without the LLM part**.
 
-> **What is real, what is not** (read this before quoting any number from this project)
-> - Data is collected from **free public sources only**: Reddit RSS (r/Morocco posts and comments; not verified from my build environment, which blocks reddit.com, so check `/api/sources` on your machine) and Moroccan news RSS feeds (Hespress FR/AR, Médias24, Yabiladi: verified as valid RSS; see `backend/config.yaml`). No Twitter/X (the API is paid), and **no synthetic or simulated posts** anywhere in the pipeline.
-> - A post gets a **region only if its text names a Moroccan city/region**. Everything else is `National`. The regional map is therefore sparse by design.
-> - Every figure in `pipeline.json` (record counts, durations) is **measured**. If Docker/Hadoop is not running, the batch job runs the same `mapper.py`/`reducer.py` locally and says so (`engine: local-streaming`).
-> - Each scored post carries `scorer: ml | lexicon` so you can see whether the ML model or the small lexicon fallback produced the score.
-> - Model quality is whatever `training/evaluate.py` measures on **your own hand-labeled sample** (`docs/EVALUATION.md`). Figures in the original academic report (`SentimentAI_Morocco_Rapport.*`) predate this version and used simulated data; they are superseded.
+| Layer | Stack |
+|---|---|
+| Frontend | React 18 + Vite + Recharts |
+| API | FastAPI, SQLAlchemy 2, JWT + bcrypt, pytest |
+| Database | PostgreSQL 16 (Docker) |
+| Models | scikit-learn (TF-IDF + LinearSVC / LogReg), XLM-RoBERTa (Hugging Face transformers, PyTorch) |
+| MLOps | DVC (data + training pipeline), MLflow (experiments, dataset versions, model registry) |
+| Runtime | Docker Compose (`db`, `api`, `frontend`) |
 
 ## Architecture
 
 ```
- Reddit RSS ─┐                      ┌──────── BATCH layer (every batch_interval_seconds) ────────┐
-             ├─► scraper.py ─► data/raw/*.jsonl ─► clean/dedup ─► Hadoop Streaming: mapper.py ─► sort ─► reducer.py ─┐
- News RSS ───┘   (dedup, real dates,                                (or the same scripts locally)                    │
-                  region = city mention)        └─► SPEED layer: new posts scored in-process (same model) ───────────┤
-                                                                                                                       ▼
-                                           terms/hashtags · subjects · alerts · velocity ─► data/processed/*.json ─► FastAPI ─► dashboard
+ data/ (Kaggle EN/FR + Darija)                                         
+   │  dvc repro  (dvc.yaml, params.yaml)                               
+   ▼                                                                   
+ ml/prepare.py ─► artifacts/data/{train,test}.csv ─► ml/train_classic.py ─┐
+                                                  └► ml/train_bert.py ───┼─► ml/compare.py ─► comparison.md / best.json
+                                                                          │   (every run logged to MLflow)
+ avis-clients/nlp/  train.py · evaluate.py · error_analysis.py · log_mlflow.py
+   │  leakage-free train/val/test split, one shared normalize()           
+   ▼                                                                   
+ avis-clients/models/<version>/   registry.json names the active version
+   sentiment-v1 (SVM) · sentiment-logreg-v1 · sentiment-xlmr-v1         
+   │  mounted read-only                                                
+   ▼                                                                   
+ FastAPI :8100 ── PostgreSQL :5433                                      
+   │  JWT                                                              
+   ▼                                                                   
+ React :5173   Classifier · Import CSV · Statistiques · Jumeau numérique · Historique · Modèle · Utilisateurs
 ```
 
-| Stage (pipeline.json) | What actually runs |
-|---|---|
-| 1 Nettoyage | JSON/field validation, source allow-list, de-duplication by `post_id` |
-| 2 NLP Sentiment | Batch: Hadoop Streaming job (map: score + emotion, reduce: per-region aggregation). Between batches: in-process scoring |
-| 3 Hashtags | Real `#hashtags` first, then most frequent terms (no hashtag is ever generated) |
-| 4 Anomalies | Source down, volume spike vs previous days, regional negative drift (≥5 posts), scorer-fallback warning |
-| 5 Vélocité | Day-over-day change of mean sentiment, by publication date |
+- **All models stay loaded.** They load at API startup. Each prediction can pick one with `model_version`,
+  and `POST /sentiment/compare` runs every model on the same text, so you can see where they disagree.
+- **Same preprocessing everywhere.** Training and serving share one function (`avis_nlp/preprocess.py::normalize`).
+- **Graceful failure.** If a model can't load, prediction returns 503 and the rest of the app keeps working.
 
-The "Injecter une panne (démo)" button only marks stage 4 as failed to demonstrate the dashboard's error state; it does not crash any process.
-The "Rejeu" slider calls `/api/replay?hours=N`, which recomputes the heatmap/feed from posts that had actually been published N hours ago.
+## Models (test set: 84,423 reviews, duplicates across splits removed)
 
-## Model
+| Version | Model | Macro F1 | Accuracy | 1 review on CPU |
+|---|---|---|---|---|
+| `sentiment-v1` (active) | TF-IDF word+char → calibrated LinearSVC | 0.804 | 0.815 | ~9 ms |
+| `sentiment-logreg-v1` | TF-IDF word+char → Logistic Regression | 0.781 | 0.796 | ~9 ms |
+| `sentiment-xlmr-v1` | fine-tuned `xlm-roberta-base` | **0.862** | **0.860** | ~180 ms |
 
-`backend/Model final.joblib`: scikit-learn `Pipeline` = `FeatureUnion(TF-IDF word 1-2-grams (50k) + TF-IDF char_wb 3-6-grams (70k))` → `LogisticRegression(C=2, class_weight=balanced, saga)`, classes `negative/neutral/positive`.
-Score = `P(positive) − P(negative)`. Saved with scikit-learn 1.7.2 (pinned in `requirements.txt`).
-The training data and training script are **not** in this repository, so the model is used as a given artifact; add them under `training/` to make it reproducible.
+Details: [avis-clients/docs/EVALUATION.md](avis-clients/docs/EVALUATION.md).
 
-Known limitations: trained on informal text; factual news headlines are often scored as polarized instead of neutral; sarcasm and darija code-switching are weak spots. Measure, don't assume (see below).
+Known limitation: the French data has no neutral class. Neutral French sentences tend to come out
+`positif`, and test T3 (neutral review) fails on purpose to show it.
+
+## Data and experiment versioning
+
+- **DVC.** It versions the raw data and the training outputs (`dvc.yaml`, `dvc.lock`, `params.yaml`).
+  The large files are not in git. No DVC remote is set up yet, so download the Kaggle data into `data/kaggle/`
+  and run `dvc repro` (or add a remote with `dvc remote add` and use `dvc push` / `dvc pull`).
+- **MLflow** (`mlflow.db` + `mlruns/`) has two experiments:
+  - `sentiment-comparison`: the DVC pipeline runs (5 models).
+  - `avis-clients`: one run per served model, built by `python avis-clients/nlp/log_mlflow.py`.
+    Each run links to the train / validation / test dataset versions, tagged with their DVC md5.
+    The script first checks those md5 values against `dvc.lock`.
+    The SVM and LogReg models are registered as `avis-sentiment-svm` and `avis-sentiment-logreg`.
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db     # http://localhost:5000
+```
 
 ## Run
 
 ```bash
-pip install -r backend/requirements.txt
-cd backend && uvicorn main:app --port 8000        # dashboard on http://localhost:8000
+cd avis-clients
+cp .env.example .env                 # change the secrets
+docker compose up -d --build         # app http://localhost:5173 · API docs http://localhost:8100/docs
 ```
 
-The collector starts immediately and then every `scrape_interval_seconds`. `GET /api/sources` shows, per feed, whether the last fetch worked and how many new posts it brought. A feed that fails is skipped and reported; edit feed URLs in `config.yaml`.
+The model weights (`*.joblib`, XLM-R `hf/`) are not in git. Put them in `avis-clients/models/<version>/`:
+copy them from the training machine, or train them with `avis-clients/nlp/train.py`.
+Dev users: `admin` / `ADMIN_PASSWORD`, `analyst` / `ANALYST_PASSWORD` (from `.env`).
 
-With Hadoop (4 DataNodes, YARN, history server):
+To rebuild the ML pipeline:
 
 ```bash
-docker compose up -d           # first start takes a few minutes
+pip install dvc mlflow scikit-learn transformers torch
+dvc repro
 ```
 
-> **Check this once:** the mapper runs inside the Hadoop workers, which need `scikit-learn` and the model file to use the ML scorer. If they don't have them, `mapper.py` silently falls back to the lexicon. The pipeline's stage-2 detail (`scorers={...}`) and the `SCORER_FALLBACK` alert tell you which one ran.
-
-Manual scrape: `curl -X POST http://localhost:8000/api/scrape/now`
-
-## Measure the model (do this before quoting any metric)
+To run the tests:
 
 ```bash
-python training/make_label_sample.py --n 300      # after a few days of collection
-# fill the `label` column (negative|neutral|positive) in training/to_label.csv, save as training/labeled.csv
-python training/evaluate.py                       # writes docs/EVALUATION.md
+cd avis-clients
+python -m pytest backend/tests -q
 ```
 
-## Tests
+The app itself (API, roles, CSV rules, Digital Twin and the T1–T8 test map) is documented in
+[avis-clients/README.md](avis-clients/README.md). The shared contract is in
+[avis-clients/CONTRACT.md](avis-clients/CONTRACT.md).
 
-```bash
-pip install pytest httpx
-python -m pytest tests -q
-```
+## Repository layout
 
-Covered: RSS/Atom parsing, region inference, de-duplication across cycles and restarts, source-failure isolation, partial-line reads, batch vs speed layer, reducer output vs pure-Python recomputation, failure injection, alerts, replay endpoint.
-
-## Data & privacy
-
-Collected posts are public RSS content; `backend/data/` is git-ignored and stays on your machine.
+| Path | What |
+|---|---|
+| `avis-clients/` | The application: `frontend/`, `backend/`, `nlp/`, `models/`, `docker-compose.yml` |
+| `ml/`, `dvc.yaml`, `params.yaml` | DVC multi-model training pipeline (classic sklearn models + XLM-R) |
+| `Model/` | The original training notebook and the Darija dataset (`.dvc`-tracked) |
+| `backend/`, `dashboard/`, `training/`, `tests/`, `Dockerfile`, `docker-compose.yml`, `hadoop.env`, `SentimentAI_Morocco_*` | **Legacy** "SentimentAI Morocco" prototype (Hadoop Streaming + RSS scraping + Leaflet dashboard), kept for reference. The current app does not use it. |
