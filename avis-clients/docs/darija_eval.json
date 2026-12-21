@@ -1,0 +1,820 @@
+{
+  "sentiment-v1": {
+    "general": {
+      "n": 84423,
+      "macro_f1": 0.8041,
+      "accuracy": 0.8147,
+      "recall": {
+        "negatif": 0.814,
+        "neutre": 0.74,
+        "positif": 0.831
+      }
+    },
+    "by_language": {
+      "darija": {
+        "n": 3853,
+        "macro_f1": 0.7344,
+        "accuracy": 0.878,
+        "recall": {
+          "negatif": 0.887,
+          "neutre": 0.312,
+          "positif": 0.921
+        }
+      },
+      "darija_or_msa": {
+        "n": 2433,
+        "macro_f1": 0.526,
+        "accuracy": 0.8044,
+        "recall": {
+          "negatif": 0.882,
+          "neutre": 0.0,
+          "positif": 0.676
+        }
+      },
+      "english": {
+        "n": 43367,
+        "macro_f1": 0.7958,
+        "accuracy": 0.7969,
+        "recall": {
+          "negatif": 0.779,
+          "neutre": 0.769,
+          "positif": 0.823
+        }
+      },
+      "french": {
+        "n": 31677,
+        "macro_f1": 0.5557,
+        "accuracy": 0.8333,
+        "recall": {
+          "negatif": 0.834,
+          "neutre": 0.0,
+          "positif": 0.833
+        }
+      },
+      "msa": {
+        "n": 1663,
+        "macro_f1": 0.6598,
+        "accuracy": 0.7144,
+        "recall": {
+          "negatif": 0.771,
+          "neutre": 0.382,
+          "positif": 0.85
+        }
+      },
+      "tunisian_likely": {
+        "n": 1423,
+        "macro_f1": 0.608,
+        "accuracy": 0.9079,
+        "recall": {
+          "negatif": 0.895,
+          "neutre": 0.0,
+          "positif": 0.921
+        }
+      }
+    },
+    "arabizi_test": {
+      "n": 4000,
+      "macro_f1": 0.4851,
+      "accuracy": 0.6985,
+      "recall": {
+        "negatif": 0.796,
+        "neutre": 0.034,
+        "positif": 0.619
+      }
+    },
+    "unseen_vocab": {
+      "n": 429,
+      "macro_f1": 0.4865,
+      "accuracy": 0.5268,
+      "recall": {
+        "negatif": 0.574,
+        "neutre": 0.245,
+        "positif": 0.655
+      }
+    },
+    "panel": {
+      "n": 34,
+      "macro_f1": 0.522,
+      "accuracy": 0.5588,
+      "recall": {
+        "negatif": 0.412,
+        "neutre": 0.333,
+        "positif": 0.909
+      }
+    }
+  },
+  "sentiment-logreg-v1": {
+    "general": {
+      "n": 84423,
+      "macro_f1": 0.781,
+      "accuracy": 0.7961,
+      "recall": {
+        "negatif": 0.792,
+        "neutre": 0.84,
+        "positif": 0.79
+      }
+    },
+    "by_language": {
+      "darija": {
+        "n": 3853,
+        "macro_f1": 0.7491,
+        "accuracy": 0.8676,
+        "recall": {
+          "negatif": 0.867,
+          "neutre": 0.551,
+          "positif": 0.898
+        }
+      },
+      "darija_or_msa": {
+        "n": 2433,
+        "macro_f1": 0.5161,
+        "accuracy": 0.7813,
+        "recall": {
+          "negatif": 0.851,
+          "neutre": 0.0,
+          "positif": 0.667
+        }
+      },
+      "english": {
+        "n": 43367,
+        "macro_f1": 0.7662,
+        "accuracy": 0.7692,
+        "recall": {
+          "negatif": 0.74,
+          "neutre": 0.858,
+          "positif": 0.759
+        }
+      },
+      "french": {
+        "n": 31677,
+        "macro_f1": 0.5503,
+        "accuracy": 0.8247,
+        "recall": {
+          "negatif": 0.832,
+          "neutre": 0.0,
+          "positif": 0.818
+        }
+      },
+      "msa": {
+        "n": 1663,
+        "macro_f1": 0.6915,
+        "accuracy": 0.7198,
+        "recall": {
+          "negatif": 0.698,
+          "neutre": 0.623,
+          "positif": 0.777
+        }
+      },
+      "tunisian_likely": {
+        "n": 1423,
+        "macro_f1": 0.6061,
+        "accuracy": 0.8981,
+        "recall": {
+          "negatif": 0.889,
+          "neutre": 0.0,
+          "positif": 0.907
+        }
+      }
+    },
+    "arabizi_test": {
+      "n": 4000,
+      "macro_f1": 0.5047,
+      "accuracy": 0.6835,
+      "recall": {
+        "negatif": 0.797,
+        "neutre": 0.168,
+        "positif": 0.573
+      }
+    },
+    "unseen_vocab": {
+      "n": 429,
+      "macro_f1": 0.5164,
+      "accuracy": 0.5291,
+      "recall": {
+        "negatif": 0.53,
+        "neutre": 0.449,
+        "positif": 0.581
+      }
+    },
+    "panel": {
+      "n": 34,
+      "macro_f1": 0.4659,
+      "accuracy": 0.5,
+      "recall": {
+        "negatif": 0.412,
+        "neutre": 0.333,
+        "positif": 0.727
+      }
+    }
+  },
+  "sentiment-v2": {
+    "general": {
+      "n": 84423,
+      "macro_f1": 0.8028,
+      "accuracy": 0.8142,
+      "recall": {
+        "negatif": 0.824,
+        "neutre": 0.726,
+        "positif": 0.824
+      }
+    },
+    "by_language": {
+      "darija": {
+        "n": 3853,
+        "macro_f1": 0.7231,
+        "accuracy": 0.8814,
+        "recall": {
+          "negatif": 0.893,
+          "neutre": 0.267,
+          "positif": 0.927
+        }
+      },
+      "darija_or_msa": {
+        "n": 2433,
+        "macro_f1": 0.5275,
+        "accuracy": 0.8085,
+        "recall": {
+          "negatif": 0.896,
+          "neutre": 0.0,
+          "positif": 0.664
+        }
+      },
+      "english": {
+        "n": 43367,
+        "macro_f1": 0.7944,
+        "accuracy": 0.7958,
+        "recall": {
+          "negatif": 0.791,
+          "neutre": 0.756,
+          "positif": 0.816
+        }
+      },
+      "french": {
+        "n": 31677,
+        "macro_f1": 0.5554,
+        "accuracy": 0.8329,
+        "recall": {
+          "negatif": 0.841,
+          "neutre": 0.0,
+          "positif": 0.825
+        }
+      },
+      "msa": {
+        "n": 1663,
+        "macro_f1": 0.6518,
+        "accuracy": 0.7084,
+        "recall": {
+          "negatif": 0.778,
+          "neutre": 0.365,
+          "positif": 0.843
+        }
+      },
+      "tunisian_likely": {
+        "n": 1423,
+        "macro_f1": 0.6114,
+        "accuracy": 0.9143,
+        "recall": {
+          "negatif": 0.907,
+          "neutre": 0.0,
+          "positif": 0.921
+        }
+      }
+    },
+    "arabizi_test": {
+      "n": 4000,
+      "macro_f1": 0.6045,
+      "accuracy": 0.8093,
+      "recall": {
+        "negatif": 0.887,
+        "neutre": 0.109,
+        "positif": 0.758
+      }
+    },
+    "unseen_vocab": {
+      "n": 429,
+      "macro_f1": 0.7661,
+      "accuracy": 0.7669,
+      "recall": {
+        "negatif": 0.842,
+        "neutre": 0.694,
+        "positif": 0.723
+      }
+    },
+    "panel": {
+      "n": 34,
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "recall": {
+        "negatif": 1.0,
+        "neutre": 1.0,
+        "positif": 1.0
+      }
+    }
+  },
+  "sentiment-logreg-v2": {
+    "general": {
+      "n": 84423,
+      "macro_f1": 0.7818,
+      "accuracy": 0.7986,
+      "recall": {
+        "negatif": 0.793,
+        "neutre": 0.854,
+        "positif": 0.792
+      }
+    },
+    "by_language": {
+      "darija": {
+        "n": 3853,
+        "macro_f1": 0.7576,
+        "accuracy": 0.877,
+        "recall": {
+          "negatif": 0.872,
+          "neutre": 0.562,
+          "positif": 0.911
+        }
+      },
+      "darija_or_msa": {
+        "n": 2433,
+        "macro_f1": 0.5166,
+        "accuracy": 0.7801,
+        "recall": {
+          "negatif": 0.843,
+          "neutre": 0.0,
+          "positif": 0.676
+        }
+      },
+      "english": {
+        "n": 43367,
+        "macro_f1": 0.7659,
+        "accuracy": 0.7699,
+        "recall": {
+          "negatif": 0.737,
+          "neutre": 0.871,
+          "positif": 0.757
+        }
+      },
+      "french": {
+        "n": 31677,
+        "macro_f1": 0.5528,
+        "accuracy": 0.8283,
+        "recall": {
+          "negatif": 0.835,
+          "neutre": 0.0,
+          "positif": 0.821
+        }
+      },
+      "msa": {
+        "n": 1663,
+        "macro_f1": 0.708,
+        "accuracy": 0.7342,
+        "recall": {
+          "negatif": 0.698,
+          "neutre": 0.662,
+          "positif": 0.787
+        }
+      },
+      "tunisian_likely": {
+        "n": 1423,
+        "macro_f1": 0.6124,
+        "accuracy": 0.9065,
+        "recall": {
+          "negatif": 0.886,
+          "neutre": 0.0,
+          "positif": 0.926
+        }
+      }
+    },
+    "arabizi_test": {
+      "n": 4000,
+      "macro_f1": 0.6578,
+      "accuracy": 0.8043,
+      "recall": {
+        "negatif": 0.851,
+        "neutre": 0.353,
+        "positif": 0.775
+      }
+    },
+    "unseen_vocab": {
+      "n": 429,
+      "macro_f1": 0.7964,
+      "accuracy": 0.7949,
+      "recall": {
+        "negatif": 0.765,
+        "neutre": 0.888,
+        "positif": 0.77
+      }
+    },
+    "panel": {
+      "n": 34,
+      "macro_f1": 0.9643,
+      "accuracy": 0.9706,
+      "recall": {
+        "negatif": 0.941,
+        "neutre": 1.0,
+        "positif": 1.0
+      }
+    }
+  },
+  "_panel_detail": [
+    {
+      "text": "9lawi",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "webi tabon",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "din d yemak",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "hmar",
+      "expected": "negatif",
+      "sentiment-v1": "neutre",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "kelb",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "zebi",
+      "expected": "negatif",
+      "sentiment-v1": "neutre",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "t7wa",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "wld l9a7ba",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "mchi zwin",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "khayb bzaf",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "service khayb w ghali",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "sir t7awa",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "khdma zbala w nssaba",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "ma tchrih hta men 3ndhom",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "livraison m3fna w khasra",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "wallah ma3jebnich had lproduit",
+      "expected": "negatif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "kadabin w harami",
+      "expected": "negatif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "negatif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "zwin bzaf",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "mezyan hamdullah",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "top top merci bzaf",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "3jebni bzaf",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "khdma nqiya",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "hania w zwina",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "barakallahu fik",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "livraison sari3a w produit mezyan",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "bravo 3likom khedma top",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "kan7bo had lmatjar",
+      "expected": "positif",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "chokran bzaf",
+      "expected": "positif",
+      "sentiment-v1": "negatif",
+      "sentiment-logreg-v1": "negatif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "wa9ila 3adi",
+      "expected": "neutre",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "neutre",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "wasel lyoum",
+      "expected": "neutre",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "neutre",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "chhal taman",
+      "expected": "neutre",
+      "sentiment-v1": "neutre",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "neutre",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "neutre"
+    },
+    {
+      "text": "fin kayn lmagasin",
+      "expected": "neutre",
+      "sentiment-v1": "neutre",
+      "sentiment-logreg-v1": "neutre",
+      "sentiment-v2": "neutre",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "tlabt lbare7 w wsal lyoum",
+      "expected": "neutre",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "neutre",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "negatif"
+    },
+    {
+      "text": "labas 3lih",
+      "expected": "neutre",
+      "sentiment-v1": "positif",
+      "sentiment-logreg-v1": "positif",
+      "sentiment-v2": "neutre",
+      "sentiment-logreg-v2": "neutre",
+      "sentiment-xlmr-v1": "positif"
+    }
+  ],
+  "sentiment-xlmr-v1": {
+    "general_sample1500": {
+      "n": 1500,
+      "macro_f1": 0.866,
+      "accuracy": 0.8653,
+      "recall": {
+        "negatif": 0.816,
+        "neutre": 0.92,
+        "positif": 0.86
+      }
+    },
+    "by_language": {
+      "darija": {
+        "n": 57,
+        "macro_f1": 0.8474,
+        "accuracy": 0.8772,
+        "recall": {
+          "negatif": 0.923,
+          "neutre": 0.75,
+          "positif": 0.87
+        }
+      },
+      "darija_or_msa": {
+        "n": 41,
+        "macro_f1": 0.5298,
+        "accuracy": 0.8049,
+        "recall": {
+          "negatif": 0.893,
+          "neutre": 0.0,
+          "positif": 0.615
+        }
+      },
+      "english": {
+        "n": 898,
+        "macro_f1": 0.8641,
+        "accuracy": 0.8886,
+        "recall": {
+          "negatif": 0.794,
+          "neutre": 0.933,
+          "positif": 0.881
+        }
+      },
+      "french": {
+        "n": 426,
+        "macro_f1": 0.5618,
+        "accuracy": 0.8427,
+        "recall": {
+          "negatif": 0.813,
+          "neutre": 0.0,
+          "positif": 0.874
+        }
+      },
+      "msa": {
+        "n": 55,
+        "macro_f1": 0.7502,
+        "accuracy": 0.7636,
+        "recall": {
+          "negatif": 0.8,
+          "neutre": 0.75,
+          "positif": 0.75
+        }
+      }
+    },
+    "arabizi_test": {
+      "n": 4000,
+      "macro_f1": 0.5415,
+      "accuracy": 0.738,
+      "recall": {
+        "negatif": 0.934,
+        "neutre": 0.143,
+        "positif": 0.525
+      }
+    },
+    "unseen_vocab": {
+      "n": 429,
+      "macro_f1": 0.4675,
+      "accuracy": 0.4918,
+      "recall": {
+        "negatif": 0.448,
+        "neutre": 0.316,
+        "positif": 0.662
+      }
+    },
+    "panel": {
+      "n": 34,
+      "macro_f1": 0.4161,
+      "accuracy": 0.4412,
+      "recall": {
+        "negatif": 0.471,
+        "neutre": 0.333,
+        "positif": 0.455
+      }
+    }
+  }
+}

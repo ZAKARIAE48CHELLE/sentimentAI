@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import config, errors
 from app.db import init_db
-from app.routers import admin, auth, history, misc, sentiment, twin
+from app.routers import admin, auth, feedback, history, misc, sentiment, twin
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -31,7 +31,7 @@ def create_app() -> FastAPI:
     app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition"])
     errors.install(app)
-    for r in (auth, sentiment, twin, history, admin, misc):
+    for r in (auth, sentiment, feedback, twin, history, admin, misc):
         app.include_router(r.router)
     return app
 

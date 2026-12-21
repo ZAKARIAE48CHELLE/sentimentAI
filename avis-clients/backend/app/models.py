@@ -81,3 +81,17 @@ class TwinScenario(Base):
     observed: Mapped[dict] = mapped_column(JSON)
     simulated: Mapped[dict] = mapped_column(JSON)
     delta_pp: Mapped[dict] = mapped_column(JSON)
+    details: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # type-specific results (required reviews, model agreement...)
+
+
+class Feedback(Base):
+    """A human correction of a prediction. The model's own prediction is never overwritten: corrections are kept
+    apart and exported as extra training rows (see nlp/train_v2.py)."""
+    __tablename__ = "feedback"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    review_id: Mapped[int] = mapped_column(ForeignKey("reviews.id"), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    predicted_label: Mapped[str] = mapped_column(String(10))
+    corrected_label: Mapped[str] = mapped_column(String(10), index=True)
+    model_version: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

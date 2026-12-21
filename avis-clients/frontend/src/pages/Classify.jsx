@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, qs } from '../api.js';
-import { ErrorBox, fmtDate, Label, ModelSelect, ScoreBars, useModels, PageHeader } from '../ui.jsx';
+import { ErrorBox, fmtDate, Label, LABELS, ModelSelect, ScoreBars, useModels, PageHeader } from '../ui.jsx';
 
 const pct = (v) => `${(v * 100).toFixed(1)} %`;
 
@@ -10,16 +10,22 @@ export default function Classify() {
   const [cmp, setCmp] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState('');
+  const [fb, setFb] = useState(null);
   const models = useModels();
   const [model, setModel] = useState('');
 
   const submit = async (e) => {
-    e.preventDefault(); setBusy('predict'); setError(null); setRes(null); setCmp(null);
+    e.preventDefault(); setBusy('predict'); setError(null); setRes(null); setCmp(null); setFb(null);
     const body = { text: f.text };
     if (f.source.trim()) body.source = f.source.trim();
     if (f.product.trim()) body.product = f.product.trim();
     try { setRes(await api(`/sentiment/predict${qs({ model_version: model })}`, { method: 'POST', body })); } catch (err) { setError(err); }
     setBusy('');
+  };
+
+  const correct = async (label) => {
+    setError(null);
+    try { setFb(await api('/sentiment/feedback', { method: 'POST', body: { review_id: res.id, label } })); } catch (err) { setError(err); }
   };
 
   const compare = async () => {
@@ -53,6 +59,11 @@ export default function Classify() {
           <ScoreBars scores={res.scores} />
           <p>Confiance : <strong>{pct(res.confidence)}</strong></p>
           {res.low_confidence && <p className="warn" role="status">⚠ Confiance faible (&lt; 55 %) : à vérifier manuellement.</p>}
+          <div className="row" role="group" aria-label="Corriger la classe">
+            <span className="muted">Ce n'est pas la bonne classe ? Corrigez :</span>
+            {LABELS.filter((l) => l !== res.label).map((l) => <button key={l} type="button" className="secondary" onClick={() => correct(l)}>{l}</button>)}
+          </div>
+          {fb && <p role="status">✔ Correction enregistrée : <Label value={fb.corrected_label} />. Elle servira au prochain réentraînement et aux statistiques de désaccord.</p>}
           <p className="muted">Modèle {res.model_version} · {fmtDate(res.predicted_at)} · {res.inference_ms?.toFixed?.(1) ?? res.inference_ms} ms</p>
         </div>
       )}

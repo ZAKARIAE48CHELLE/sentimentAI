@@ -19,6 +19,7 @@ Run from anywhere:  python avis-clients/nlp/log_mlflow.py
 """
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -33,7 +34,8 @@ MODELS = APP / "models"
 sys.path.insert(0, str(NLP))
 from common import load_splits  # noqa: E402  (same split code as train.py)
 
-mlflow.set_tracking_uri(f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}")
+# MLFLOW_TRACKING_URI (e.g. http://mlflow:5000 for the compose service) wins; default: local sqlite file
+mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI") or f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}")
 LABEL_FR = {"negative": "negatif", "neutral": "neutre", "positive": "positif"}
 
 
@@ -82,9 +84,10 @@ def flat_metrics(m):
 def main():
     dvc = dvc_versions()
     train_csv, test_csv = ROOT / "artifacts/data/train.csv", ROOT / "artifacts/data/test.csv"
-    # The CSVs on disk must be the versions DVC recorded, or the lineage below would be wrong.
-    assert md5(train_csv) == dvc["artifacts/data/train.csv"], "train.csv differs from dvc.lock"
-    assert md5(test_csv) == dvc["artifacts/data/test.csv"], "test.csv differs from dvc.lock"
+    # Are the CSVs on disk byte-identical to what DVC recorded? Recorded as a tag, not asserted: a CSV rebuilt by
+    # ml/prepare.py can differ in bytes while holding the same rows (the split sizes are asserted below).
+    dvc_match = {f: md5(p) == dvc[f"artifacts/data/{f}"] for f, p in (("train.csv", train_csv), ("test.csv", test_csv))}
+    print("CSV bytes identical to dvc.lock:", dvc_match, flush=True)
 
     print("rebuilding the exact splits (same code as train.py)...", flush=True)
     train, val, test, leakage, sizes = load_splits()
@@ -94,6 +97,8 @@ def main():
           "test": dataset(test, "avis-test", test_csv)}
     data_tags = {f"data.dvc_md5.{k}": v for k, v in dvc.items()}
     data_tags.update({f"data.digest.{k}": d.digest for k, d in ds.items()})
+    data_tags.update({f"data.bytes_match_dvc_lock.{k}": str(v) for k, v in dvc_match.items()})
+    extra_eval = json.loads((APP / "docs/darija_eval.json").read_text(encoding="utf-8")) if (APP / "docs/darija_eval.json").exists() else {}
 
     mlflow.set_experiment("avis-clients")
     registry = json.loads((MODELS / "registry.json").read_text(encoding="utf-8"))
@@ -112,17 +117,29 @@ def main():
             params = {"split_train_rows": len(train), "split_val_rows": len(val), "split_test_rows": len(test)}
             params.update({f"leakage_removed_{k}": n for k, n in leakage.items()})
             hp = cfg.get("hyperparameters", {})
+            for k, x in (cfg.get("augmentation") or {}).items():  # sentiment-v2: arabizi transliteration + lexicon
+                params[f"aug_{k}"] = str(x)[:250]
+            if cfg.get("preprocess"):
+                params["preprocess"] = cfg["preprocess"]
             params.update({f"hp_{k}": str(x)[:250] for k, x in hp.items()})
             for k in ("base_model", "max_len", "preprocessing", "training", "sklearn_version"):
                 if k in cfg:
                     params[k] = str(cfg[k])[:250]
             mlflow.log_params(params)
             mlflow.log_metrics(flat_metrics(metrics))
+            ev = extra_eval.get(version, {})  # Darija / arabizi panels from nlp/evaluate_v2.py
+            for name in ("arabizi_test", "unseen_vocab", "panel"):
+                if name in ev:
+                    mlflow.log_metrics({f"darija_{name}_macro_f1": ev[name]["macro_f1"], f"darija_{name}_accuracy": ev[name]["accuracy"]})
+            if ev:
+                mlflow.set_tag("darija_panels", "arabizi_test = transliterated test rows; unseen_vocab = lexicon entries held out of training; panel = 34 hand-labelled phrases (partly seen)")
             for f in ("config.json", "metrics.json", "confusion_matrix.json", "error_analysis.json"):
                 if (vdir / f).exists():
                     mlflow.log_artifact(str(vdir / f), "model_files")
             mlflow.log_artifact(str(APP / "docs/EVALUATION.md"), "report")
-            if cfg.get("type") == "transformer":
+            if (APP / "docs/darija_eval.json").exists():
+                mlflow.log_artifact(str(APP / "docs/darija_eval.json"), "report")
+            if cfg.get("type") == "transformer" or "xlmr" in version:
                 weights = vdir / cfg.get("weights", "hf") / "model.safetensors"
                 mlflow.set_tags({"weights_path": str(weights.parent), "weights_md5": md5(weights)})
             else:

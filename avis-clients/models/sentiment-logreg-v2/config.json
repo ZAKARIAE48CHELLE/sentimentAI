@@ -1,0 +1,65 @@
+{
+  "model_version": "sentiment-logreg-v2",
+  "labels": [
+    "negatif",
+    "neutre",
+    "positif"
+  ],
+  "trained_at": "2026-12-21T16:57:54+00:00",
+  "sklearn_version": "1.7.2",
+  "classifier": "logreg",
+  "preprocess": "normalize_v2",
+  "hyperparameters": {
+    "C": 4.0,
+    "class_weight": "balanced",
+    "seed_weight": 3.0,
+    "word_tfidf": "1-2 grams, min_df 2, max_df 0.95, max_features 150000, sublinear",
+    "char_tfidf": "char_wb 2-5, min_df 2, max_df 0.95, max_features 250000, sublinear",
+    "calibration": null
+  },
+  "selection": {
+    "metric": "val macro F1",
+    "tuning_on": "100000 train rows",
+    "grid": {
+      "logreg": {
+        "4": 0.7529,
+        "8": 0.7529
+      },
+      "svm": {
+        "0.25": 0.7603,
+        "0.5": 0.7614,
+        "1": 0.7579
+      }
+    },
+    "final": {
+      "logreg": {
+        "C": 4.0,
+        "val_macro_f1": 0.7817
+      },
+      "svm": {
+        "C": 0.5,
+        "val_macro_f1": 0.804
+      }
+    }
+  },
+  "augmentation": {
+    "arabizi_transliterated_rows": 19720,
+    "lexicon_rows": 4402,
+    "lexicon_heldout_entries": 18,
+    "note": "lexicon written by the assistant, to be reviewed by a native speaker; val/test never augmented"
+  },
+  "data": {
+    "train.csv": "8e45ed81be2e133289d0662921bf44757e358f347591c8acf38daade4d63779c",
+    "test.csv": "a602f36918306ac18bbb4aa250023201af0874c7e4b0ed19532ddeee29406f8d"
+  },
+  "split_sizes": {
+    "train": 306908,
+    "val": 33761,
+    "test": 84423
+  },
+  "leakage_removed": {
+    "val_in_train": 305,
+    "test_in_train": 799,
+    "val_in_test": 35
+  }
+}

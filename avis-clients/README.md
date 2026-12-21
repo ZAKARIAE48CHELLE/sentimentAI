@@ -90,9 +90,15 @@ Errors: `{"detail", "code", "errors"?}`. All endpoints except `/health` and `/au
 | POST | /sentiment/compare | 200 | 401, 422 |
 | POST | /sentiment/batch (CSV file or JSON) | 201 | 400, 401, 413, 422, 503 |
 | GET | /sentiment/statistics | 200 | 400, 401, 422 |
-| GET | /digital-twin/state | 200 | 401 |
-| POST | /digital-twin/simulate | 201 | 401, 422 |
-| GET | /digital-twin/scenarios, /digital-twin/scenarios/{id} | 200 | 401, 404 |
+| GET | /digital-twin/state (`granularity=auto\|day\|week\|month`) | 200 | 400, 401, 422 |
+| POST | /digital-twin/refresh | 201 | 401 |
+| GET | /digital-twin/history, /digital-twin/diff | 200 | 401, 404 |
+| GET | /digital-twin/forecast | 200 | 400, 401, 422 (`INSUFFICIENT_HISTORY`) |
+| GET | /digital-twin/alerts | 200 | 400, 401, 422 |
+| POST | /digital-twin/simulate (4 types) | 201 | 401, 404, 422, 503 |
+| GET | /digital-twin/scenarios, /scenarios/{id}, /scenarios/compare?ids= | 200 | 400, 401, 404 |
+| POST | /digital-twin/scenarios/{id}/rerun | 201 | 401, 404 |
+| DELETE | /digital-twin/scenarios/{id} (author or admin) | 204 | 401, 403, 404 |
 | GET | /history | 200 | 401, 403, 422 |
 | GET | /history/export?format=csv | 200 | 401, 403 |
 | GET | /history/jobs/{job_id} | 200 | 401, 403, 404 |
@@ -123,8 +129,76 @@ No valid row -> 422. Examples in `samples/` (`python samples/make_samples.py --o
 
 ## Digital Twin
 
-- **Observed state**: counts and shares per class, by period (month), source and product, computed from
-  real stored predictions. A snapshot is written after each validated import or prediction.
-- **Simulations** (`add_reviews`: add N % reviews of a class; `shift_share`: move percentage points
-  between classes) are compared with the observed state in percentage points, saved in their own table
-  with parameters, date and author, never change real data, and are labelled "SIMULÉ" in the UI.
+Everything is computed from the stored predictions; nothing is mocked. Three kinds of data are kept visibly
+apart: **OBSERVÉ** (real predictions), **PROJETÉ** (statistical trend) and **SIMULÉ** (hypothetical scenario).
+
+- **Observed state**: counts, shares with 95 % Wilson intervals, satisfaction index (% positive − % negative),
+  mean confidence, low-confidence share, models in scope, by period (day / week / month / auto), source and
+  product, plus data-quality warnings (e.g. fewer than 30 reviews). A snapshot is written after each validated
+  import or prediction (`POST /digital-twin/refresh` forces one); `/history` and `/diff` show how the twin evolved.
+- **Trend projection** (`/forecast`): weighted linear trend of each share (weights = volume) with 95 % prediction
+  intervals and a significance test per slope. It is back-tested on the last periods against "carry the last value
+  forward" and flagged `reliable: false` when it does not beat that baseline. At least 5 periods are required (422 otherwise).
+- **Alerts** (`/alerts`): global / per-source / per-product negative share above a threshold (critical when the whole
+  95 % interval exceeds it), and periods or segments that differ significantly from the rest (two-proportion z-test,
+  iterative so one outlier does not make every other group look abnormal). Favourable differences are information, not alarms.
+- **Scenarios** (`/simulate`), saved separately with parameters, author and date, never changing observed data:
+  `add_reviews` (+N % of a class), `shift_share` (move X pp), `reach_target` (how many extra reviews bring a class to X %,
+  solved exactly), `model_counterfactual` (a deterministic sample of real reviews is reclassified by another registered
+  model: distribution, agreement rate, class-to-class transitions). Scenarios can be compared (2–6), replayed on today's
+  data (`rerun`) and deleted by their author or an admin.
+
+Real-data demo: `samples/airline_tweets_real.csv` holds 8,000 genuine airline tweets (Kaggle "Twitter US Airline
+Sentiment", Feb 2015, 8 days, 6 airlines). Import it from the "Import CSV" page, then open "Jumeau numérique".
+The labels come from the served classifier (≈ 83 % accurate on these tweets against the dataset's own labels, neutrals
+under-detected), so the shares are estimates, not ground truth. The confusion matrix measured on the training corpus
+was tried as a correction and made the shares worse on these tweets, so it is deliberately not applied.
+
+## Darija en lettres latines (arabizi) : `sentiment-v2`
+
+**Problème :** les jeux publics contiennent presque aucun darija latin (37 lignes sur 57 713). « 9lawi », « webi tabon », « din d yemak » étaient classés au hasard.
+
+**Correctif (`nlp/train_v2.py`, `nlp/arabizi.py`, `nlp/darija_seed.py`) :**
+1. `normalize_v2` ajoute l'orthographe canonique des mots arabizi (9→q, 7→h, 3→a…) sans toucher à `normalize` (v1 reste utilisable).
+2. ~20 000 avis darija en écriture arabe (étiquettes réelles, train uniquement) sont translittérés en lettres latines avec une orthographe aléatoire.
+3. Un lexique **écrit à la main par l'assistant** (insultes, compliments, phrases neutres) est ajouté. Il n'a **pas** été validé par un locuteur natif : à relire et compléter. 25 % des entrées sont exclues de l'entraînement.
+
+**Résultats mesurés (`nlp/evaluate_v2.py`, `docs/darija_eval.json`), v1 → v2 SVM (F1 macro) :**
+
+| Jeu | v1 | v2 |
+|---|---|---|
+| Test général (84 423 avis, inchangé) | 0,804 | 0,803 |
+| Darija arabe translittéré (test) | 0,485 | 0,605 |
+| Mots du lexique jamais vus à l'entraînement | 0,487 | 0,766 |
+| 34 phrases libres (en partie vues) | 0,522 | 1,000 (indicatif) |
+
+Seule la ligne « jamais vus » mesure honnêtement la généralisation ; les 34 phrases partagent des mots avec l'entraînement. Les performances sur du vrai darija latin (réseaux sociaux) restent à valider avec un jeu annoté par des humains. `sentiment-v2` est le modèle actif ; `sentiment-v1` reste sélectionnable.
+
+**Boucle d'amélioration :** « Classer un avis » permet de corriger la classe (`POST /sentiment/feedback`). `GET /sentiment/feedback/stats` donne le taux de désaccord par modèle, `GET /sentiment/feedback/export` (admin) produit `feedback_export.csv` ; placé à côté de `models/`, il est utilisé par `train_v2.py` au prochain entraînement.
+
+**Jumeau numérique, 2 simulations de plus :** `inject_reviews` (vos textes classés par le vrai modèle) et `monte_carlo` (tirages Dirichlet + multinomiale, probabilité de dépasser un seuil de négatifs).
+
+Entraîner : `docker build -f nlp/Dockerfile.ml -t avis-ml nlp` puis lancer `train_v2.py`, `evaluate_v2.py`, `metrics_v2.py` dans cette image (même scikit-learn que l'API).
+
+## MLflow : voir et comparer les modèles
+
+Serveur MLflow (service `mlflow` de `docker-compose.yml`) : **http://localhost:5000** (`docker compose up -d mlflow`). Les données sont conservées dans le volume `mlflowdata`.
+
+Expérience `avis-clients` : un run par modèle (`sentiment-v1`, `sentiment-logreg-v1`, `sentiment-xlmr-v1`, `sentiment-v2`, `sentiment-logreg-v2`) avec :
+- les jeux train / validation / test (empreinte, nombre de lignes) et les versions DVC en tags ;
+- les hyperparamètres, l'augmentation arabizi de v2 (`aug_*`) ;
+- les métriques de test (accuracy, F1 macro, par classe, par langue, temps d'inférence) et les métriques darija `darija_arabizi_test_*`, `darija_unseen_vocab_*`, `darija_panel_*` ;
+- les artefacts (config, matrice de confusion, `EVALUATION.md`, `darija_eval.json`).
+
+Les pipelines scikit-learn sont enregistrés dans le **Model Registry** (`avis-sentiment-svm`, `avis-sentiment-logreg` : v1 puis v2). Les poids XLM‑R (1,1 Go) ne sont pas copiés : le run garde leur chemin et leur md5.
+
+Pour comparer : onglet « Model training » → *Training runs* → cocher les runs → *Compare*, ou la vue graphique.
+
+Remplir / mettre à jour (après un réentraînement) :
+```powershell
+docker build -f nlp/Dockerfile.ml -t avis-ml nlp
+docker run --rm --network avis-clients_default -v "${PWD}/..:/work" -w /work/avis-clients/nlp -e PYTHONPATH=/work/avis-clients/nlp -e MLFLOW_TRACKING_URI=http://mlflow:5000 --entrypoint python avis-ml log_mlflow.py
+```
+Relancer le script ajoute de nouveaux runs ; supprimez les anciens dans l'interface si besoin. Sans `MLFLOW_TRACKING_URI`, le script écrit dans `mlflow.db` à la racine du dépôt.
+
+Note : les CSV `train.csv`/`test.csv` régénérés par `ml/prepare.py` ont les mêmes lignes (tailles vérifiées) mais pas les mêmes octets que ceux de `dvc.lock` ; le tag `data.bytes_match_dvc_lock.*` le signale (`False` ici).

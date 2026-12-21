@@ -18,7 +18,7 @@ UNKNOWN = "inconnue"
 def fetch_rows(db: Session, date_from: date | None = None, date_to: date | None = None, source: str | None = None,
                product: str | None = None, label: str | None = None, model_version: str | None = None) -> list:
     q = select(Prediction.label, Review.source, Review.product, Review.period_date, Prediction.model_version,
-               Prediction.low_confidence).join(Review, Review.id == Prediction.review_id)
+               Prediction.low_confidence, Prediction.confidence, Review.id.label("review_id")).join(Review, Review.id == Prediction.review_id)
     if date_from:
         q = q.where(Review.period_date >= date_from)
     if date_to:
@@ -38,12 +38,18 @@ def shares_of(counts: dict[str, int], total: int) -> dict[str, float]:
     return {k: round(100 * counts[k] / total, 2) if total else 0.0 for k in LABELS}
 
 
+def satisfaction_index(shares: dict[str, float]) -> float:
+    """Net satisfaction in points, -100..+100: share of positive minus share of negative reviews."""
+    return round(shares["positif"] - shares["negatif"], 2)
+
+
 def aggregate(rows) -> dict:
     counts = {k: 0 for k in LABELS}
     for r in rows:
         counts[r.label] += 1
     total = len(rows)
-    return {"total": total, "counts": counts, "shares": shares_of(counts, total)}
+    shares = shares_of(counts, total)
+    return {"total": total, "counts": counts, "shares": shares, "index": satisfaction_index(shares)}
 
 
 def group(rows, key) -> dict[str, dict]:
@@ -80,3 +86,42 @@ def statistics(db: Session, filters: dict, granularity: str) -> dict:
         "sources": sorted({s or UNKNOWN for s in all_sources}),
         "model_versions": sorted(all_versions),
     }
+
+
+def period_start(key: str, granularity: str) -> date:
+    """First day of a period key produced by period_key()."""
+    if granularity == "month":
+        y, m = key.split("-")
+        return date(int(y), int(m), 1)
+    if granularity == "week":
+        y, w = key.split("-W")
+        return date.fromisocalendar(int(y), int(w), 1)
+    return date.fromisoformat(key)
+
+
+def period_offset(key: str, first_key: str, granularity: str) -> int:
+    """Whole periods between two keys (gaps count, so a missing day stays a missing day)."""
+    a, b = period_start(key, granularity), period_start(first_key, granularity)
+    if granularity == "month":
+        return (a.year - b.year) * 12 + a.month - b.month
+    return (a - b).days // (7 if granularity == "week" else 1)
+
+
+def shift_period(key: str, granularity: str, n: int) -> str:
+    """Key of the period n steps after `key`."""
+    d = period_start(key, granularity)
+    if granularity == "month":
+        months = d.year * 12 + d.month - 1 + n
+        d = date(months // 12, months % 12 + 1, 1)
+    else:
+        d = date.fromordinal(d.toordinal() + n * (7 if granularity == "week" else 1))
+    return period_key(d, granularity)
+
+
+def auto_granularity(rows) -> str:
+    """day up to ~2 months of data, week up to ~2 years, month beyond."""
+    if not rows:
+        return "month"
+    dates = [r.period_date for r in rows]
+    span = (max(dates) - min(dates)).days
+    return "day" if span <= 62 else "week" if span <= 730 else "month"

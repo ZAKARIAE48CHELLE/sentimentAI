@@ -41,6 +41,11 @@ def get_predictor(model_version: str | None = Query(None, max_length=50, descrip
     return load_predictor(model_version)
 
 
+def get_predictor_loader():
+    """The function that returns a predictor for a given model version (overridable in tests)."""
+    return load_predictor
+
+
 def get_current_user(cred: HTTPAuthorizationCredentials | None = Depends(_bearer), db: Session = Depends(get_db)) -> User:
     if cred is None:
         raise ApiError(401, "Authentification requise", "UNAUTHORIZED", headers={"WWW-Authenticate": "Bearer"})

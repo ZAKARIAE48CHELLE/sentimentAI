@@ -104,6 +104,14 @@ export function SimBadge() {
   return <span className="sim-badge">SIMULÉ — scénario hypothétique</span>;
 }
 
+export function ProjBadge() {
+  return <span className="proj-badge">PROJETÉ — tendance statistique, pas une certitude</span>;
+}
+
+export function ObsBadge() {
+  return <span className="obs-badge">OBSERVÉ — données réelles</span>;
+}
+
 // SVG hatch patterns for simulated series (one per label); render once inside each chart.
 export function HatchDefs() {
   return (
