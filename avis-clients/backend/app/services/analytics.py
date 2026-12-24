@@ -53,10 +53,22 @@ def aggregate(rows) -> dict:
 
 
 def group(rows, key) -> dict[str, dict]:
-    buckets = defaultdict(list)
+    buckets: dict[str, dict[str, int]] = {}
+    totals: dict[str, int] = defaultdict(int)
     for r in rows:
-        buckets[key(r)].append(r)
-    return {k: aggregate(v) for k, v in sorted(buckets.items())}
+        k = key(r)
+        counts = buckets.get(k)
+        if counts is None:
+            counts = {lab: 0 for lab in LABELS}
+            buckets[k] = counts
+        counts[r.label] += 1
+        totals[k] += 1
+    out = {}
+    for k in sorted(buckets):
+        counts = buckets[k]
+        shares = shares_of(counts, totals[k])
+        out[k] = {"total": totals[k], "counts": counts, "shares": shares, "index": satisfaction_index(shares)}
+    return out
 
 
 def period_key(d: date, granularity: str) -> str:
@@ -119,9 +131,15 @@ def shift_period(key: str, granularity: str, n: int) -> str:
 
 
 def auto_granularity(rows) -> str:
-    """day up to ~2 months of data, week up to ~2 years, month beyond."""
+    """day up to ~2 months of data, week up to ~2 years, month beyond.
+    Uses the 5th-95th percentile span when there are >= 20 rows so a few outlier dates do not collapse the view."""
     if not rows:
         return "month"
-    dates = [r.period_date for r in rows]
-    span = (max(dates) - min(dates)).days
+    dates = sorted(r.period_date for r in rows)
+    if len(dates) >= 20:
+        lo = int(len(dates) * 0.05)
+        hi = min(len(dates) - 1, int(len(dates) * 0.95))
+        span = (dates[hi] - dates[lo]).days
+    else:
+        span = (dates[-1] - dates[0]).days
     return "day" if span <= 62 else "week" if span <= 730 else "month"

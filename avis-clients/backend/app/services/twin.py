@@ -123,7 +123,7 @@ def forecast(db: Session, scope: dict, granularity: str, horizon: int) -> dict:
     if len(points) < engine.MIN_FORECAST_PERIODS:
         raise ApiError(422, f"Historique insuffisant : {len(points)} période(s) en granularité « {gran} », "
                             f"{engine.MIN_FORECAST_PERIODS} minimum requises pour projeter une tendance.", "INSUFFICIENT_HISTORY")
-    gap = max(1, round((points[-1]["offset"] - points[0]["offset"]) / (len(points) - 1)))
+    gap = engine.typical_gap(points)
     keys = [shift_period(points[-1]["period"], gran, i * gap) for i in range(1, horizon + 1)]
     out = engine.forecast(points, horizon, keys)
     bt = out["backtest"]
@@ -133,6 +133,15 @@ def forecast(db: Session, scope: dict, granularity: str, horizon: int) -> dict:
                         "de la dernière valeur : à interpréter avec une grande prudence.")
     if not any(t["significant"] for t in out["trend"].values()):
         warnings.append("Aucune tendance statistiquement significative (seuil 5 %) : la projection prolonge surtout le niveau actuel.")
+    largest_gap = engine.max_gap(points)
+    if largest_gap >= 10 and largest_gap >= 10 * gap:
+        warnings.append(f"Écart temporel important détecté ({largest_gap} périodes contre un pas médian de {gap}) : "
+                        "la tendance linéaire peut être fortement faussée. Filtrez la plage « Du / Au » pour une projection cohérente.")
+    if any(f["volume"] <= 0.0 for f in out["forecast"]) or any(
+        f["shares"][k] <= 0.0 or f["shares"][k] >= 100.0 for f in out["forecast"] for k in LABELS
+    ):
+        warnings.append("Certaines valeurs projetées atteignent une borne (0 % / 100 % ou volume nul) : "
+                        "la tendance linéaire sature sur cet horizon.")
     return {"kind": "projected", "granularity": gran, "horizon": horizon, "periods_used": len(points),
             "scope": {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in scope.items() if v}, **out,
             "reliable": bool(bt["beats_naive"]), "warnings": warnings,
@@ -244,7 +253,7 @@ def _reach(obs: dict, p: dict) -> tuple[dict, dict]:
 def _counterfactual(db: Session, rows, p: dict, loader) -> tuple[dict, dict, dict]:
     """Re-classify a deterministic sample of the stored reviews with another registered model: what the observed
     distribution would have been had that model been used. Observed is measured on the same sample."""
-    ids = [r.review_id for r in rows]
+    ids = sorted(r.review_id for r in rows)
     sample = sorted(random.Random(42).sample(ids, min(p["sample_size"], len(ids))))
     stored = {r.review_id: (r.label, r.model_version) for r in rows}
     texts: dict[int, str] = {}

@@ -1,8 +1,8 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, qs } from '../../api.js';
 import { ChartTip, COLORS, Delta, ErrorBox, fmtDate, LABELS, Loading, num, SimBadge, Swatch } from '../../ui.jsx';
-import { axis, fmtParams, ResultView, signed, TYPE_LABEL } from './parts.jsx';
+import { axis, downloadCsv, downloadJson, fmtParams, ResultView, signed, TYPE_LABEL } from './parts.jsx';
 
 export default function Scenarios({ tick, onChanged, me }) {
   const [page, setPage] = useState(1);
@@ -13,11 +13,23 @@ export default function Scenarios({ tick, onChanged, me }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
 
-  const load = () => api('/digital-twin/scenarios' + qs({ page, page_size: 10 })).then(setData).catch(setError);
-  useEffect(() => { load(); }, [page, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cmpAbort = useRef(null);
+  const load = (signal) => api('/digital-twin/scenarios' + qs({ page, page_size: 10 }), { signal }).then(setData).catch((e) => { if (e?.name !== 'AbortError') setError(e); });
+  useEffect(() => {
+    const ctrl = new AbortController();
+    load(ctrl.signal);
+    return () => ctrl.abort();
+  }, [page, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => cmpAbort.current?.abort(), []);
 
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 6 ? [...p, id] : p));
-  const compare = () => { setError(null); api('/digital-twin/scenarios/compare' + qs({ ids: picked.join(',') })).then(setCmp).catch(setError); };
+  const compare = () => {
+    cmpAbort.current?.abort();
+    const ctrl = new AbortController();
+    cmpAbort.current = ctrl;
+    setError(null);
+    api('/digital-twin/scenarios/compare' + qs({ ids: picked.join(',') }), { signal: ctrl.signal }).then(setCmp).catch((e) => { if (e?.name !== 'AbortError') setError(e); });
+  };
   const act = async (id, fn) => { setBusy(id); setError(null); try { await fn(); await load(); onChanged(); } catch (e) { setError(e); } finally { setBusy(null); } };
   const rerun = (s) => act(s.scenario_id, () => api(`/digital-twin/scenarios/${s.scenario_id}/rerun`, { method: 'POST' }));
   const remove = (s) => window.confirm(`Supprimer le scénario #${s.scenario_id} ? Les données observées ne sont pas touchées.`)
@@ -66,6 +78,14 @@ export default function Scenarios({ tick, onChanged, me }) {
       {cmp && (
         <div className="card simulated">
           <h2>Comparaison de scénarios <SimBadge /></h2>
+          <div className="row">
+            <button type="button" onClick={() => downloadCsv(
+              ['scenario_id', 'name', 'type', 'author', 'observed_total', 'simulated_total', 'simulated_index', 'index_delta', ...LABELS.flatMap((l) => [`${l}_sim_pct`, `${l}_delta_pp`])],
+              cmp.scenarios.map((s) => [s.scenario_id, s.name, s.params?.type, s.author, s.observed.total, s.simulated.total, s.simulated.index, s.details?.index_delta, ...LABELS.flatMap((l) => [s.simulated.shares[l], s.delta_pp[l]])]),
+              'digital-twin-scenarios-compare.csv',
+            )}>Exporter CSV</button>
+            <button type="button" onClick={() => downloadJson(cmp, 'digital-twin-scenarios-compare.json')}>Exporter JSON</button>
+          </div>
           <figure>
             <figcaption>Parts simulées (%) de chaque scénario</figcaption>
             <ResponsiveContainer width="100%" height={280}>

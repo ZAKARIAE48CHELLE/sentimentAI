@@ -2,16 +2,21 @@ import { useEffect, useState } from 'react';
 import { Area, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, qs } from '../../api.js';
 import { ChartTip, COLORS, ErrorBox, Loading, LABELS, num, ObsBadge, pct, ProjBadge, Swatch } from '../../ui.jsx';
-import { axis, Warnings } from './parts.jsx';
+import { axis, downloadCsv, downloadJson, Warnings } from './parts.jsx';
 
 export default function Trend({ scope, tick }) {
   const [horizon, setHorizon] = useState(7);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const scopeKey = JSON.stringify(scope);
   useEffect(() => {
-    setError(null); setData(null);
-    api('/digital-twin/forecast' + qs({ ...scope, horizon })).then(setData).catch(setError);
-  }, [JSON.stringify(scope), horizon, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      setError(null); setData(null);
+      api('/digital-twin/forecast' + qs({ ...scope, horizon }), { signal: ctrl.signal }).then(setData).catch((e) => { if (e?.name !== 'AbortError') setError(e); });
+    }, 250);
+    return () => { clearTimeout(timer); ctrl.abort(); };
+  }, [scopeKey, horizon, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   let chart = [];
   if (data) {
@@ -77,6 +82,14 @@ export default function Trend({ scope, tick }) {
           </div>
           <div className="card">
             <h2>Valeurs projetées <ProjBadge /></h2>
+            <div className="row">
+              <button type="button" onClick={() => downloadCsv(
+                ['period', 'volume', ...LABELS.flatMap((l) => [`${l}_pct`, `${l}_lower`, `${l}_upper`])],
+                data.forecast.map((f) => [f.period, f.volume, ...LABELS.flatMap((l) => [f.shares[l], f.lower[l], f.upper[l]])]),
+                'digital-twin-forecast.csv',
+              )}>Exporter CSV</button>
+              <button type="button" onClick={() => downloadJson(data, 'digital-twin-forecast.json')}>Exporter JSON</button>
+            </div>
             <div className="scroll">
               <table>
                 <thead><tr><th scope="col">Période</th><th scope="col" className="r">Volume attendu</th>{LABELS.map((l) => <th key={l} scope="col" className="r"><Swatch label={l} />{l}</th>)}</tr></thead>

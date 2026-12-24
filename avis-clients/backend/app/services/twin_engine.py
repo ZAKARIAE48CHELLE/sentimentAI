@@ -42,9 +42,9 @@ def share_ci(counts: dict[str, int], total: int) -> dict[str, list[float]]:
 # ---------------------------------------------------------------- trend projection
 def _wls(x: np.ndarray, y: np.ndarray, w: np.ndarray) -> dict:
     X = np.column_stack([np.ones_like(x), x])
-    W = np.diag(w)
-    xtwx_inv = np.linalg.pinv(X.T @ W @ X)
-    beta = xtwx_inv @ X.T @ W @ y
+    XtW = X.T * w
+    xtwx_inv = np.linalg.pinv(XtW @ X)
+    beta = xtwx_inv @ (XtW @ y)
     resid = y - X @ beta
     df = max(len(x) - 2, 1)
     s2 = float(np.sum(w * resid ** 2) / df)
@@ -79,6 +79,24 @@ def _project(fits: dict, offset: float) -> dict[str, float]:
     return _normalise({k: _predict(fits[k], offset, fits["_mean_w"])[0] for k in LABELS})
 
 
+def typical_gap(points: list[dict]) -> int:
+    """Typical spacing between consecutive periods using the median gap, so one huge hole does not skew future dates."""
+    if len(points) < 2:
+        return 1
+    diffs = [points[i]["offset"] - points[i - 1]["offset"] for i in range(1, len(points))]
+    positive = [d for d in diffs if d > 0]
+    if not positive:
+        return 1
+    return max(1, round(float(np.median(positive))))
+
+
+def max_gap(points: list[dict]) -> int:
+    """Largest spacing between consecutive periods."""
+    if len(points) < 2:
+        return 0
+    return max(points[i]["offset"] - points[i - 1]["offset"] for i in range(1, len(points)))
+
+
 def forecast(points: list[dict], horizon: int, step_keys: list[str]) -> dict:
     """Weighted linear trend of each class share (weights = review volume) with 95 % prediction intervals,
     a significance test on every slope, and a back-test against "carry the last value forward".
@@ -90,7 +108,7 @@ def forecast(points: list[dict], horizon: int, step_keys: list[str]) -> dict:
         raise ValueError(f"{MIN_FORECAST_PERIODS} périodes d'historique minimum requises, {n} disponible(s)")
     fits = _fit_all(points)
     last = points[-1]["offset"]
-    gap = max(1, round((last - points[0]["offset"]) / max(n - 1, 1)))  # typical spacing when there are holes
+    gap = typical_gap(points)  # typical spacing when there are holes
     trend = {}
     for k in LABELS:
         slope = float(fits[k]["beta"][1])
@@ -103,9 +121,10 @@ def forecast(points: list[dict], horizon: int, step_keys: list[str]) -> dict:
     proj = []
     for i, key in enumerate(step_keys[:horizon], start=1):
         off = last + i * gap
-        point = _project(fits, off)
-        bands = {k: _predict(fits[k], off, fits["_mean_w"]) for k in LABELS}
         vol = _predict(fits["volume"], off, 1.0)
+        w_new = max(vol[0], 1.0)
+        point = _project(fits, off)
+        bands = {k: _predict(fits[k], off, w_new) for k in LABELS}
         proj.append({"period": key, "offset": off, "shares": {k: round(point[k], 2) for k in LABELS},
                      "lower": {k: round(min(max(bands[k][1], 0.0), 100.0), 2) for k in LABELS},
                      "upper": {k: round(min(max(bands[k][2], 0.0), 100.0), 2) for k in LABELS},
@@ -135,12 +154,27 @@ def backtest(points: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------- anomalies and thresholds
+def _benjamini_hochberg(p_values: list[float], total_tests: int) -> list[float]:
+    """Benjamini-Hochberg FDR-adjusted p-values, monotone and clamped to [0, 1]."""
+    m = max(total_tests, len(p_values), 1)
+    order = sorted(range(len(p_values)), key=lambda i: p_values[i])
+    adjusted = [1.0] * len(p_values)
+    running = 1.0
+    for rank_idx in range(len(order) - 1, -1, -1):
+        idx = order[rank_idx]
+        rank = rank_idx + 1
+        running = min(running, p_values[idx] * m / rank)
+        adjusted[idx] = round(min(max(running, 0.0), 1.0), 6)
+    return adjusted
+
+
 def compare_to_rest(groups: dict[str, dict], label: str, min_volume: int, z_threshold: float) -> list[dict]:
     """Find groups whose share of `label` differs from all the other groups pooled. groups: {key: {"total", "counts"}}.
 
     Iterative: the most extreme group is reported and removed, then the rest is tested again. Without this one
     huge outlier drags the pooled reference and makes every normal group look "abnormally low".
-    Only groups (and a rest) with at least min_volume reviews are tested."""
+    Only groups (and a rest) with at least min_volume reviews are tested.
+    Also attaches Benjamini-Hochberg `adjusted_p_value` across the tested groups."""
     pool = dict(groups)
     found = []
     while len(pool) > 1:
@@ -160,6 +194,10 @@ def compare_to_rest(groups: dict[str, dict], label: str, min_volume: int, z_thre
             break
         found.append(best)
         del pool[best["group"]]
+    if found:
+        adj = _benjamini_hochberg([h["p_value"] for h in found], max(len(groups), 1))
+        for hit, ap in zip(found, adj):
+            hit["adjusted_p_value"] = ap
     return found
 
 
@@ -211,12 +249,14 @@ def monte_carlo(counts: dict[str, int], batch_size: int, draws: int, negative_bo
     w = np.array([negative_boost if k == "negatif" else 1.0 for k in LABELS])
     mix = mix * w
     mix /= mix.sum(axis=1, keepdims=True)
-    batch = np.array([rng.multinomial(batch_size, p) for p in mix], dtype=float)
+    batch = rng.multinomial(batch_size, mix).astype(float)
     total = base.sum()
     combined = (base + batch) / (total + batch_size) * 100
     batch_share = batch / batch_size * 100
-    q = lambda a: {k: [round(float(np.percentile(a[:, i], 2.5)), 2), round(float(np.percentile(a[:, i], 50)), 2),
-                       round(float(np.percentile(a[:, i], 97.5)), 2)] for i, k in enumerate(LABELS)}  # noqa: E731
+
+    def q(a: np.ndarray) -> dict[str, list[float]]:
+        pcts = np.percentile(a, [2.5, 50.0, 97.5], axis=0)
+        return {k: [round(float(pcts[j, i]), 2) for j in range(3)] for i, k in enumerate(LABELS)}
     neg = LABELS.index("negatif")
     return {"batch_share_p2_5_p50_p97_5": q(batch_share), "combined_share_p2_5_p50_p97_5": q(combined),
             "expected_batch_counts": {k: int(round(float(batch[:, i].mean()))) for i, k in enumerate(LABELS)},
