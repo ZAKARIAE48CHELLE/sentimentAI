@@ -19,7 +19,8 @@ def scenario(name: str) -> int:
 
 def test_overview_and_refresh():
     at = open_page("analyst", "jumeau")
-    assert metrics(at)["Avis analysés"] == "560" and len(at.echarts_chart) == 2
+    total = requests.get(f"{API}/digital-twin/state", headers=auth("analyst"), timeout=20).json()["total"]  # other test files add reviews too
+    assert metrics(at)["Avis analysés"] == str(total) and len(at.echarts_chart) == 2
     ok(press(at, "Actualiser le jumeau maintenant"))
 
 
@@ -31,7 +32,7 @@ def test_scope_filter_applies_to_the_state():
 
 def test_scope_with_no_reviews():
     at = open_page("analyst", "jumeau")
-    at.text_input(key="source").set_value("inconnue")
+    at.text_input(key="source").set_value("aucune-source")
     assert metrics(ok(press(at, "Appliquer")))["Avis analysés"] == "0"
 
 
