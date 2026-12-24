@@ -31,14 +31,10 @@ services:
       db: {condition: service_healthy}
 
   frontend:
-    image: node:22
-    working_dir: /app
-    volumes: [./frontend:/app, /app/node_modules]
+    build: {context: ./frontend}
     environment:
-      VITE_API_URL: http://localhost:8100
-      VITE_POLL: "1"
-    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
-    ports: ["5173:5173"]
+      API_URL: http://api:8100  # called by the Streamlit server, not by the browser
+    ports: ["8501:8501"]
     depends_on: [api]
 
   # MLflow: experiments, datasets lineage, metrics and the model registry. Fill it with nlp/log_mlflow.py (see README).
