@@ -8,8 +8,8 @@ per role. The binding spec for every component is [CONTRACT.md](CONTRACT.md).
 ## Architecture
 
 ```
-frontend/  Vite + React + Recharts (port 5173)
-   │  JWT bearer
+frontend/  Streamlit (port 8501)
+   │  JWT bearer, sent by the Streamlit server
 backend/   FastAPI (port 8100) ── services: classifier, csv_import, analytics, twin
    │                 │
 PostgreSQL (5433)   nlp/avis_nlp  (normalize + SentimentPredictor)  ──>  models/<version>/
@@ -38,11 +38,11 @@ Copy `.env.example` to `.env` and change the secrets.
 ```bash
 docker compose up -d db
 cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8100 --reload
-cd frontend && npm install && npm run dev        # http://localhost:5173
+cd frontend && pip install -r requirements.txt && streamlit run streamlit_app.py   # http://localhost:8501 (API_URL if the API is elsewhere)
 ```
 API docs: http://localhost:8100/docs. Seeded users: `admin` / `ADMIN_PASSWORD`, `analyst` / `ANALYST_PASSWORD`.
 
-**Full compose**: `docker compose up -d --build` (CPU PyTorch in the API image; `models/` and `nlp/` are mounted read-only).
+**Full compose**: `docker compose up -d --build`, then http://localhost:8501 (CPU PyTorch in the API image; `models/` and `nlp/` are mounted read-only).
 
 **MLflow**: `python nlp/log_mlflow.py` logs one run per model to the experiment `avis-clients`. Each run is linked
 to the train/validation/test dataset versions (checked against the DVC md5 in `dvc.lock`), and the sklearn
@@ -65,6 +65,14 @@ cd avis-clients
 python -m pytest backend/tests -q                 # SQLite temp DB, fake predictor
 python -m pytest backend/tests -q -m real_model   # real model only (skipped if models/registry.json is missing)
 DATABASE_URL=postgresql+psycopg://avis:avis@localhost:5433/avis_test python -m pytest backend/tests -q   # on PostgreSQL: use the separate avis_test DB, never the dev DB
+```
+
+Interface tests drive every Streamlit page against the real API, with keyword rules in place of the models:
+
+```bash
+cd avis-clients/frontend
+pip install -r requirements-dev.txt               # the API packages can live in another environment: set API_PYTHON to its python
+python -m pytest tests -q
 ```
 
 | # | Cahier des charges test | Where |
