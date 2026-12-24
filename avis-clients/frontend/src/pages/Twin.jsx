@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../main.jsx';
 import { PageHeader } from '../ui.jsx';
 import Alerts from './twin/Alerts.jsx';
@@ -8,22 +9,47 @@ import Simulate from './twin/Simulate.jsx';
 import Trend from './twin/Trend.jsx';
 
 const TABS = [['overview', "Vue d'ensemble"], ['trend', 'Tendance et projection'], ['alerts', 'Alertes'], ['simulate', 'Simulation'], ['scenarios', 'Scénarios']];
-const EMPTY = { date_from: '', date_to: '', source: '', product: '', granularity: 'auto' };
+const KEYS = ['date_from', 'date_to', 'source', 'product', 'granularity'];
+
+function readScope(sp) {
+  return {
+    date_from: sp.get('date_from') || '',
+    date_to: sp.get('date_to') || '',
+    source: sp.get('source') || '',
+    product: sp.get('product') || '',
+    granularity: sp.get('granularity') || 'auto',
+  };
+}
 
 export default function Twin() {
   const { user, isAdmin } = useAuth();
-  const [form, setForm] = useState(EMPTY);
-  const [scope, setScope] = useState(EMPTY);
-  const [tab, setTab] = useState('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const scope = readScope(searchParams);
+  const [form, setForm] = useState(scope);
+  const [tab, setTab] = useState(searchParams.get('tab') || 'overview');
   const [tick, setTick] = useState(0);   // bumps when data or scenarios change, so open tabs reload
   const bump = () => setTick((t) => t + 1);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const apply = (e) => {
+    e.preventDefault();
+    const next = new URLSearchParams();
+    KEYS.forEach((k) => { if (form[k] && !(k === 'granularity' && form[k] === 'auto')) next.set(k, form[k]); });
+    if (tab !== 'overview') next.set('tab', tab);
+    setSearchParams(next, { replace: true });
+  };
+  const selectTab = (id) => {
+    setTab(id);
+    const next = new URLSearchParams(searchParams);
+    if (id === 'overview') next.delete('tab');
+    else next.set('tab', id);
+    setSearchParams(next, { replace: true });
+  };
   const applied = Object.fromEntries(Object.entries(scope).filter(([, v]) => v));
 
   return (
     <section>
       <PageHeader title="Jumeau numérique" subtitle="État observé des avis, tendance projetée, alertes et scénarios hypothétiques — toujours distingués visuellement." />
-      <form className="card filters" onSubmit={(e) => { e.preventDefault(); setScope(form); }}>
+      <form className="card filters" onSubmit={apply}>
         <label>Du<input type="date" value={form.date_from} onChange={set('date_from')} /></label>
         <label>Au<input type="date" value={form.date_to} onChange={set('date_to')} /></label>
         <label>Source<input value={form.source} onChange={set('source')} /></label>
@@ -37,7 +63,7 @@ export default function Twin() {
       </form>
       <div className="tabs" role="tablist" aria-label="Sections du jumeau numérique">
         {TABS.map(([id, label]) => (
-          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="twin-panel" className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
+          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="twin-panel" className={tab === id ? 'on' : ''} onClick={() => selectTab(id)}>{label}</button>
         ))}
       </div>
       <div id="twin-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>

@@ -28,14 +28,15 @@ export function qs(params) {
   return s ? `?${s}` : '';
 }
 
-async function raw(path, { method = 'GET', body, form } = {}) {
+async function raw(path, { method = 'GET', body, form, signal } = {}) {
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
   try {
-    res = await fetch(API_URL + path, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined) });
-  } catch {
+    res = await fetch(API_URL + path, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined), signal });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
     throw new ApiError(0, { detail: 'Serveur injoignable' });
   }
   if (res.status === 401 && path !== '/auth/login') { setToken(null); onUnauthorized(); }

@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { ErrorBox, fmtDate, Loading, num, PageHeader, Kpi, Label, LABELS, COLORS } from '../ui.jsx';
 
 const dec = (v, d = 4) => (v == null ? '—' : typeof v === 'number' ? v.toLocaleString('fr-FR', { maximumFractionDigits: d }) : v);
+const batchMs = (inf) => inf?.batch_1000_ms ?? (inf?.ms_per_review_batch != null ? inf.ms_per_review_batch * 1000 : null);
 
 // metrics.json shape is owned by the AI engineer: render scalars, nested objects as tables, and a confusion matrix if found.
 function findMatrix(m) {
@@ -72,11 +73,11 @@ function Metrics({ m, version }) {
             <p className="muted">⚠ Les groupes de moins de 100 avis (n &lt; 100) donnent un score peu fiable.</p>
           </section>
         )}
-        {(inf.single_median_ms != null || inf.batch_1000_ms != null) && (
+        {(inf.single_median_ms != null || batchMs(inf) != null) && (
           <section className="mcard"><h3>Inférence</h3>
             <div className="stats stats-2">
               <Tile label="1 avis (médiane)" value={`${dec(inf.single_median_ms, 1)} ms`} />
-              <Tile label="Lot de 1 000 avis" value={`${dec(inf.batch_1000_ms, 1)} ms`} />
+              <Tile label="Lot de 1 000 avis" value={`${dec(batchMs(inf), 1)} ms`} hint={inf.batch_1000_ms == null && inf.ms_per_review_batch != null ? 'estimé depuis ms_per_review_batch' : undefined} />
             </div>
           </section>
         )}
@@ -145,7 +146,7 @@ export default function ModelInfo() {
                     <dl className="mc-stats">
                       <div><dt>Accuracy</dt><dd>{dec(m.accuracy)}</dd></div>
                       <div><dt>1 avis</dt><dd>{dec(inf.single_median_ms, 1)} ms</dd></div>
-                      <div><dt>1 000 avis</dt><dd>{dec(inf.batch_1000_ms, 1)} ms</dd></div>
+                      <div><dt>1 000 avis</dt><dd>{dec(batchMs(inf), 1)} ms</dd></div>
                     </dl>
                     <dl className="mc-classes">{LABELS.map((l) => (
                       <div key={l}><dt><Label value={l} /></dt><dd><span className="mini"><span style={{ width: `${(pc[l]?.f1 || 0) * 100}%`, background: COLORS[l] }} /></span><span>{dec(pc[l]?.f1, 3)}</span></dd></div>

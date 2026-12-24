@@ -1,28 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, qs } from '../../api.js';
 import { ChartTip, COLORS, Delta, ErrorBox, fmtDate, Kpi, LABELS, Loading, num, ObsBadge, pct } from '../../ui.jsx';
 import { axis, SharesTable, signed, Warnings } from './parts.jsx';
 
-function History({ onRefreshed }) {
+function History({ tick, onRefreshed }) {
   const [items, setItems] = useState(null);
   const [base, setBase] = useState('');
   const [diff, setDiff] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () => api('/digital-twin/history?limit=100').then((r) => { setItems(r.items); setBase((b) => b || String(r.items[0]?.snapshot_id ?? '')); }).catch(setError);
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const load = (signal) => api('/digital-twin/history?limit=100', { signal }).then((r) => { setItems(r.items); setBase((b) => b || String(r.items[0]?.snapshot_id ?? '')); }).catch((e) => { if (e?.name !== 'AbortError') setError(e); });
+  useEffect(() => {
+    const ctrl = new AbortController();
+    load(ctrl.signal);
+    return () => ctrl.abort();
+  }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!base) { setDiff(null); return; }
-    api('/digital-twin/diff' + qs({ base_snapshot_id: base })).then(setDiff).catch(setError);
+    const ctrl = new AbortController();
+    api('/digital-twin/diff' + qs({ base_snapshot_id: base }), { signal: ctrl.signal }).then(setDiff).catch((e) => { if (e?.name !== 'AbortError') setError(e); });
+    return () => ctrl.abort();
   }, [base, items]);
 
   const refresh = async () => {
     setBusy(true); setError(null);
     try { await api('/digital-twin/refresh', { method: 'POST' }); await load(); onRefreshed(); } catch (e) { setError(e); } finally { setBusy(false); }
   };
-  const data = (items || []).map((s) => ({ ...s, label: `#${s.snapshot_id}`, date: fmtDate(s.created_at) }));
+  const data = useMemo(() => (items || []).map((s) => ({ ...s, label: `#${s.snapshot_id}`, date: fmtDate(s.created_at) })), [items]);
+  const chartData = useMemo(() => data.map((d) => ({ label: d.label, ...d.shares })), [data]);
 
   return (
     <div className="card">
@@ -50,7 +57,7 @@ function History({ onRefreshed }) {
           <figure>
             <figcaption>Parts (%) de chaque instantané</figcaption>
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={data.map((d) => ({ label: d.label, ...d.shares }))} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#eef0f5" /><XAxis dataKey="label" {...axis} minTickGap={16} /><YAxis unit=" %" domain={[0, 100]} {...axis} />
                 <Tooltip content={<ChartTip percent />} /><Legend iconType="circle" />
                 {LABELS.map((l) => <Line key={l} type="monotone" dataKey={l} stroke={COLORS[l]} strokeWidth={2} dot={data.length < 25} isAnimationActive={false} />)}
@@ -66,10 +73,14 @@ function History({ onRefreshed }) {
 export default function Overview({ scope, tick, onRefreshed }) {
   const [state, setState] = useState(null);
   const [error, setError] = useState(null);
+  const scopeKey = JSON.stringify(scope);
   useEffect(() => {
+    const ctrl = new AbortController();
     setError(null); setState(null);
-    api('/digital-twin/state' + qs(scope)).then(setState).catch(setError);
-  }, [JSON.stringify(scope), tick]); // eslint-disable-line react-hooks/exhaustive-deps
+    api('/digital-twin/state' + qs(scope), { signal: ctrl.signal }).then(setState).catch((e) => { if (e?.name !== 'AbortError') setError(e); });
+    return () => ctrl.abort();
+  }, [scopeKey, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const periodChartData = useMemo(() => (state?.by_period || []).map((p) => ({ period: p.period, ...p.counts })), [state]);
 
   return (
     <>
@@ -97,7 +108,7 @@ export default function Overview({ scope, tick, onRefreshed }) {
             <figure>
               <figcaption>Avis par période ({state.granularity === 'day' ? 'jour' : state.granularity === 'week' ? 'semaine' : 'mois'}), empilés par classe</figcaption>
               <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={state.by_period.map((p) => ({ period: p.period, ...p.counts }))} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+                <BarChart data={periodChartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="#eef0f5" /><XAxis dataKey="period" {...axis} minTickGap={16} /><YAxis allowDecimals={false} {...axis} tickFormatter={num} />
                   <Tooltip content={<ChartTip />} cursor={{ fill: 'rgba(99,102,241,.06)' }} /><Legend iconType="circle" />
                   {LABELS.map((l) => <Bar key={l} dataKey={l} stackId="a" fill={COLORS[l]} />)}
@@ -112,7 +123,7 @@ export default function Overview({ scope, tick, onRefreshed }) {
           </div>
         </div>
       )}
-      <History onRefreshed={onRefreshed} />
+      <History tick={tick} onRefreshed={onRefreshed} />
     </>
   );
 }
