@@ -1,5 +1,5 @@
-# Production: tests, then publish the deployment image. Railway deploys the Production branch itself
-# (enable "Wait for CI" there so it only deploys when these checks pass).
+# Production: tests, then publish the deployment image. Cloudflare Workers Builds deploys the
+# Production branch itself (see wrangler.jsonc), independently of this workflow.
 name: CD
 
 on:
