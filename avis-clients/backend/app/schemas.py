@@ -53,6 +53,7 @@ class PredictIn(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
     source: str | None = Field(None, max_length=100)
     product: str | None = Field(None, max_length=100)
+    city: str | None = Field(None, max_length=100)
     model_config = _ex(text="Livraison rapide, produit conforme, je recommande !", source="site", product="casque")
 
     @field_validator("text")
@@ -416,3 +417,21 @@ class HealthOut(BaseModel):
     status: str
     model_loaded: bool
     db: str
+
+
+class CityRow(BaseModel):
+    city: str
+    country: str
+    lat: float
+    lon: float
+    total: int
+    counts: dict[str, int]
+    shares: dict[str, float]
+
+
+class CityStatsOut(BaseModel):
+    cities: list[CityRow]
+    total_located: int
+    without_city: int
+    unmapped_city: int
+    demo_located: int

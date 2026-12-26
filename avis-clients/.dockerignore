@@ -1,0 +1,8 @@
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/tests
+.env
+**/.env
+models/sentiment-xlmr-v1/hf
+*.db

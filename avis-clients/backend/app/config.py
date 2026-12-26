@@ -4,7 +4,17 @@ from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parents[2]  # avis-clients/
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://avis:avis@localhost:5433/avis")
+
+
+def _database_url(url: str) -> str:
+    """Hosting providers (Railway, Heroku) give postgres:// or postgresql://; SQLAlchemy needs the psycopg 3 driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+DATABASE_URL = _database_url(os.getenv("DATABASE_URL", "postgresql+psycopg://avis:avis@localhost:5433/avis"))
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-change-me-please-32-bytes-min")
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_HOURS = 8

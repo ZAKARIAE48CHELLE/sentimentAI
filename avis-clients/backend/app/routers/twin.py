@@ -9,8 +9,8 @@ from app.deps import get_current_user, get_predictor_loader
 from app.errors import ApiError
 from app.models import TwinScenario, User
 from app.schemas import (ERRORS, AlertsOut, ForecastOut, ScenarioCompareOut, ScenarioOut, ScenarioPage, SimulateIn,
-                         TwinDiffOut, TwinHistoryOut, TwinStateOut)
-from app.services import twin
+                         TwinDiffOut, TwinHistoryOut, TwinStateOut, CityStatsOut)
+from app.services import geo, twin
 
 router = APIRouter(prefix="/digital-twin", tags=["digital-twin"], responses={k: ERRORS[k] for k in (401, 422, 500)})
 
@@ -50,6 +50,15 @@ def diff(base_snapshot_id: int, target_snapshot_id: int | None = Query(None, des
          user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Change in shares and satisfaction index between a snapshot and another one (or the current state)."""
     return twin.snapshot_diff(db, base_snapshot_id, target_snapshot_id)
+
+
+@router.get("/cities", response_model=CityStatsOut, responses={400: ERRORS[400]})
+def cities(date_from: date | None = None, date_to: date | None = None, source: str | None = Query(None, max_length=100),
+           product: str | None = Query(None, max_length=100), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Observed sentiment per city, for the world heatmap. Read-only; coordinates come from an offline gazetteer."""
+    if date_from and date_to and date_from > date_to:
+        raise ApiError(400, "date_from doit être <= date_to", "BAD_DATE_RANGE")
+    return geo.city_stats(db, date_from, date_to, source, product)
 
 
 @router.get("/forecast", response_model=ForecastOut, responses={400: ERRORS[400]})

@@ -1,0 +1,44 @@
+# Continuous testing of the model, and retraining when the training data is reachable (secret TRAIN_DATA_URL).
+# A retrained model is only uploaded as an artifact: promoting it is a human decision.
+name: CT
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    name: Qualité du modèle
+    runs-on: ubuntu-latest
+    env:
+      TRAIN_DATA_URL: ${{ secrets.TRAIN_DATA_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install scikit-learn==1.7.2 numpy==2.5.5 scipy==1.18.1 joblib==1.5.1 pandas pyyaml
+      - name: Contrôle qualité du modèle actif
+        run: python avis-clients/nlp/quality_gate.py
+      - name: Réentraîner
+        if: env.TRAIN_DATA_URL != ''
+        run: |
+          mkdir -p artifacts/data
+          curl -fsSL "$TRAIN_DATA_URL" -o /tmp/data.zip
+          unzip -j /tmp/data.zip '*train.csv' '*test.csv' -d artifacts/data
+          python avis-clients/nlp/train_v2.py
+      - name: Contrôle qualité du modèle réentraîné
+        if: env.TRAIN_DATA_URL != ''
+        run: python avis-clients/nlp/quality_gate.py --version sentiment-v2
+      - uses: actions/upload-artifact@v4
+        if: env.TRAIN_DATA_URL != ''
+        with:
+          name: modele-candidat
+          path: |
+            avis-clients/models/sentiment-v2
+            avis-clients/models/sentiment-logreg-v2
+            avis-clients/models/registry.json

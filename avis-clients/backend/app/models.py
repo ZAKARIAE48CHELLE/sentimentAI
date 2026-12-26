@@ -45,6 +45,7 @@ class Review(Base):
     text: Mapped[str] = mapped_column(Text)
     source: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     product: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     period_date: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
@@ -66,16 +67,16 @@ class Prediction(Base):
 class TwinSnapshot(Base):
     __tablename__ = "twin_snapshots"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
-    job_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    job_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     state: Mapped[dict] = mapped_column(JSON)
 
 
 class TwinScenario(Base):
     __tablename__ = "twin_scenarios"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
-    author_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
     params: Mapped[dict] = mapped_column(JSON)
     observed: Mapped[dict] = mapped_column(JSON)
