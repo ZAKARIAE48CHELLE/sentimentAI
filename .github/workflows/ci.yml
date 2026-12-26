@@ -42,7 +42,7 @@ jobs:
           cache-dependency-path: avis-clients/*/requirements*.txt
       - name: Install
         run: |
-          grep -vE '^(transformers|sentencepiece)' avis-clients/backend/requirements.txt > /tmp/requirements.txt
+          grep -vE '^(transformers|sentencepiece|pytest)' avis-clients/backend/requirements.txt > /tmp/requirements.txt
           pip install -r /tmp/requirements.txt -r avis-clients/frontend/requirements-dev.txt
       - run: python -m pytest tests -q
         working-directory: avis-clients/frontend
