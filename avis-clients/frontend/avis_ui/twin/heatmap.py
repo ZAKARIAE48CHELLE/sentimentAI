@@ -14,11 +14,12 @@ from avis_ui.widgets import OBSERVED, api_errors, kpis, percent_columns
 METRICS = {"negatif": "Avis négatifs", "positif": "Avis positifs", "neutre": "Avis neutres"}
 SCALES = {"negatif": [[0, "#fde68a"], [0.5, "#fb7185"], [1, "#be123c"]], "positif": [[0, "#e0f2fe"], [0.5, "#34d399"], [1, "#047857"]],
           "neutre": [[0, "#fef9c3"], [0.5, "#fbbf24"], [1, "#b45309"]]}
-HALOS = ((3.4, 0.10), (2.3, 0.18), (1.55, 0.28))  # soft circles behind each city give the heat effect
+HALOS = ((2.8, 0.09), (2.0, 0.15), (1.45, 0.25))  # soft circles behind each city give the heat effect
 TYPING_S = 0.012
+ZOOMS = {"Monde": None, "Maroc": ((26, 37), (-14, 2)), "Europe": ((35, 58), (-12, 32))}  # (latitudes, longitudes)
 
 
-def figure(cities: list[dict], label: str) -> go.Figure:
+def figure(cities: list[dict], label: str, zoom: str = "Monde") -> go.Figure:
     values = [c["shares"][label] for c in cities]
     low, high = min(values), max(values)
     biggest = max(c["total"] for c in cities)
@@ -37,6 +38,8 @@ def figure(cities: list[dict], label: str) -> go.Figure:
     fig.update_geos(projection_type="natural earth", showland=True, landcolor="#1e293b", showocean=True, oceancolor="#0b1220",
                     showcountries=True, countrycolor="#475569", showcoastlines=True, coastlinecolor="#64748b", showframe=False,
                     bgcolor="#0b1220", lataxis_range=[-58, 80])
+    if box := ZOOMS[zoom]:
+        fig.update_geos(projection_type="mercator", lataxis_range=list(box[0]), lonaxis_range=list(box[1]), resolution=50)
     fig.update_layout(height=520, margin={"l": 0, "r": 0, "t": 0, "b": 0}, paper_bgcolor="#0b1220", font={"color": "#e2e8f0"},
                       showlegend=False)
     return fig
@@ -71,8 +74,10 @@ def render(scope: dict) -> None:
           {"label": "Villes", "value": str(len(cities))},
           {"label": "Plus négative", "value": worst["city"], "sub": f"{worst['shares']['negatif']:.1f} % négatifs"},
           {"label": "Plus positive", "value": best["city"], "sub": f"{best['shares']['positif']:.1f} % positifs"}])
-    label = st.segmented_control("Afficher", list(METRICS), format_func=METRICS.get, default="negatif", required=True, key="map_metric")
-    st.plotly_chart(figure(cities, label), width="stretch", config={"displayModeBar": False, "scrollZoom": False})
+    with st.container(horizontal=True):
+        label = st.segmented_control("Afficher", list(METRICS), format_func=METRICS.get, default="negatif", required=True, key="map_metric")
+        zoom = st.segmented_control("Zoom", list(ZOOMS), default="Monde", required=True, key="map_zoom")
+    st.plotly_chart(figure(cities, label, zoom), width="stretch", config={"displayModeBar": False, "scrollZoom": False})
     st.caption("Couleur : part de la classe choisie · taille : nombre d'avis · survolez une ville pour le détail.")
 
     with st.container(border=True):

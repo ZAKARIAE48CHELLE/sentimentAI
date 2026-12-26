@@ -4,9 +4,11 @@ from avis_ui.fmt import esc, num, pct
 
 MIN_REVIEWS = 30  # below this a city's rate is too unstable to rank
 
+WORDS = {"negatif": "négatifs", "positif": "positifs", "neutre": "neutres"}
+
 
 def _line(c: dict, label: str) -> str:
-    return f"**{esc(c['city'])}** ({esc(c['country'])}) : {pct(c['shares'][label])} d'avis {label}s sur {num(c['total'])}"
+    return f"**{esc(c['city'])}** ({esc(c['country'])}) : {pct(c['shares'][label])} d'avis {WORDS[label]} sur {num(c['total'])}"
 
 
 def interpret(cities: list[dict], demo_located: int = 0) -> str:
