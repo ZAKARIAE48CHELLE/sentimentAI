@@ -8,7 +8,7 @@ user's role. This implements the cahier des charges "Projet 03"
 
 | Layer | Stack |
 |---|---|
-| Frontend | React 18 + Vite + Recharts |
+| Frontend | Streamlit |
 | API | FastAPI, SQLAlchemy 2, JWT + bcrypt, pytest |
 | Database | PostgreSQL 16 (Docker) |
 | Models | scikit-learn (TF-IDF + LinearSVC / LogReg), XLM-RoBERTa (Hugging Face transformers, PyTorch) |
@@ -34,7 +34,7 @@ user's role. This implements the cahier des charges "Projet 03"
  FastAPI :8100 ── PostgreSQL :5433                                      
    │  JWT                                                              
    ▼                                                                   
- React :5173   Classifier · Import CSV · Statistiques · Jumeau numérique · Historique · Modèle · Utilisateurs
+ Streamlit :8501   Classifier · Import CSV · Statistiques · Jumeau numérique · Historique · Modèle · Utilisateurs
 ```
 
 - **All models stay loaded.** They load at API startup. Each prediction can pick one with `model_version`,
@@ -91,7 +91,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # http://localhost:5000
 ```bash
 cd avis-clients
 cp .env.example .env                 # change the secrets
-docker compose up -d --build         # app http://localhost:5173 · API docs http://localhost:8100/docs
+docker compose up -d --build         # app http://localhost:8501 · API docs http://localhost:8100/docs
 ```
 
 The model weights come from `sentimentAI-models.zip` (see above).
@@ -109,6 +109,7 @@ To run the tests:
 ```bash
 cd avis-clients
 python -m pytest backend/tests -q
+cd frontend && pip install -r requirements-dev.txt && python -m pytest tests -q
 ```
 
 The app itself (API, roles, CSV rules, Digital Twin and the T1–T8 test map) is documented in

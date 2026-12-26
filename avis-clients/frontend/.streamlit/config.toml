@@ -1,0 +1,12 @@
+[server]
+# MB, same limit as the API (MAX_UPLOAD_BYTES)
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#4f46e5"

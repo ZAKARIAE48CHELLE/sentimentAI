@@ -51,6 +51,7 @@
     }
   },
   "inference": {
+    "single_median_ms": 4.977,
     "ms_per_review_batch": 0.656
   },
   "device": "cpu",

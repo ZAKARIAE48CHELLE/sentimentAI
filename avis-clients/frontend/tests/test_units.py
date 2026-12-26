@@ -1,0 +1,62 @@
+"""Formatting, exports and the HTTP client."""
+from datetime import date
+
+import pytest
+import requests
+
+from avis_ui import client, fmt
+from avis_ui.client import ApiError, clean_params
+from avis_ui.twin.simulate import build_body
+
+
+def test_french_numbers():
+    assert fmt.num(1234567) == "1\u202f234\u202f567"
+    assert fmt.dec(0.65) == "0,65"
+    assert fmt.dec(100) == "100"
+    assert fmt.dec(None) == "—"
+    assert fmt.pct(12.5) == "12,50 %"
+    assert fmt.ratio(0.873) == "87,3 %"
+    assert (fmt.signed(3), fmt.signed(-3.5), fmt.signed(0)) == ("+3", "−3,5", "±0")
+    assert fmt.delta_pp(-1.2) == "−1,20 pp"
+    assert (fmt.p_value(0.0001), fmt.p_value(0.04)) == ("< 0,001", "0,04")
+
+
+def test_dates_are_shown_in_the_given_time_zone():
+    assert fmt.fmt_date("2026-01-01T23:30:00", "Africa/Casablanca") == "02/01/2026 00:30:00"
+    assert fmt.fmt_date("2026-01-01T23:30:00Z") == "01/01/2026 23:30:00"
+    assert fmt.fmt_date("2026-01-01T23:30:00Z", "Not/AZone") == "01/01/2026 23:30:00"
+    assert fmt.fmt_date(None) == "—"
+
+
+def test_user_text_cannot_inject_markdown():
+    assert fmt.esc("**x** [a](b)\n:red[c]") == r"\*\*x\*\* \[a\]\(b\) \:red\[c\]"
+
+
+def test_csv_export_neutralises_formulas_and_keeps_numbers():
+    text = fmt.to_csv(["a", "b"], [["=1+1", -2.5], [None, "x"]]).decode("utf-8-sig")
+    assert text == "a,b\n'=1+1,-2.5\n,x\n"
+
+
+def test_empty_filters_are_not_sent():
+    assert clean_params({"a": "", "b": None, "c": False, "d": 0, "e": "x"}) == {"d": 0, "e": "x"}
+
+
+def test_api_error_messages():
+    assert str(ApiError(503, {"detail": "x"})) == "Service NLP indisponible : x"
+    assert str(ApiError(500, "not json")) == "Erreur 500"
+    assert ApiError(422, {"detail": "d", "errors": [{"line": 2}]}).errors == [{"line": 2}]
+
+
+def test_unreachable_server(monkeypatch):
+    def refuse(*_, **__):
+        raise requests.ConnectionError
+
+    monkeypatch.setattr(client.requests, "request", refuse)
+    with pytest.raises(ApiError, match="Serveur injoignable") as e:
+        client.request("GET", "/x")
+    assert e.value.status == 0
+
+
+def test_simulation_body_leaves_out_the_granularity():
+    body = build_body("add_reviews", {"label": "negatif", "percent": 10.0}, {"date_from": date(2026, 1, 2), "granularity": "day", "source": "web"}, " n ")
+    assert body == {"type": "add_reviews", "date_from": "2026-01-02", "source": "web", "label": "negatif", "percent": 10.0, "name": "n"}
