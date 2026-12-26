@@ -1,26 +1,28 @@
-# Déploiement (Railway) et CI/CD/CT
+# Déploiement (Cloudflare) et CI/CD/CT
 
-## Mettre en ligne sur Railway
+## Mettre en ligne sur Cloudflare (Containers)
 
-1. Sur railway.com : **New Project → Deploy from GitHub repo →** ce dépôt.
-2. Dans le service, **Settings** :
-   - **Root Directory** : `avis-clients`
-   - **Branch** : `Production`
-   - **Wait for CI** : activé (Railway ne déploie que si GitHub Actions réussit).
-3. **Variables** (obligatoires, le conteneur refuse de démarrer sans elles) :
+Il faut l'offre **Workers Paid** (5 $ par mois) : l'offre gratuite ne fait pas tourner de conteneur.
 
-   | Variable | Valeur |
+1. Dashboard Cloudflare → **Workers & Pages** → le Worker relié au dépôt. Son nom doit être `sentimentai`
+   (sinon changer `name` dans `wrangler.jsonc`).
+2. **Settings → Build** :
+   - dépôt : `ZAKARIAE48CHELLE/sentimentAI` ; branche de production : `Production`
+   - **Root directory** : `/` (la racine) ; **Deploy command** : `npx wrangler deploy` ; pas de build command.
+3. **Settings → Variables and Secrets**, type **Secret** (obligatoires) :
+
+   | Secret | Valeur |
    |---|---|
    | `JWT_SECRET` | une longue chaîne aléatoire (32 caractères au moins) |
    | `ADMIN_PASSWORD` | le mot de passe du compte `admin` |
    | `ANALYST_PASSWORD` | le mot de passe du compte `analyst` (à donner au professeur) |
-   | `SEED_DEMO` | `1` pour remplir une base vide avec les avis de démonstration |
+   | `DATABASE_URL` | facultatif : une base PostgreSQL externe, pour garder les données |
 
-4. Facultatif : **New → Database → PostgreSQL**, puis ajouter `DATABASE_URL = ${{Postgres.DATABASE_URL}}`.
-   Sans PostgreSQL, les données sont dans SQLite et disparaissent à chaque redéploiement.
-5. **Settings → Networking → Generate Domain** : c'est l'adresse à donner.
+4. Fusionner `develop` → `main` → `Production` : le push sur `Production` lance le déploiement.
+5. L'adresse est `https://sentimentai.<votre-compte>.workers.dev`. Après le premier déploiement, attendre quelques minutes.
 
-Les mots de passe ne sont appliqués qu'à la **création** des comptes : sur une base existante, changez-les dans la page Utilisateurs.
+À savoir : le conteneur s'endort après 30 minutes sans visite. La visite suivante le redémarre (une à quelques
+minutes) et, sans `DATABASE_URL`, la base repart des seuls avis de démonstration. Ouvrez l'application avant l'examen.
 
 En ligne, XLM-R n'est pas disponible (1,1 Go, hors git). Les modèles `sentiment-v2` (actif) et `sentiment-logreg-v2` sont inclus.
 
@@ -34,7 +36,7 @@ sentiment est fait par le vrai modèle ; la géographie ne veut rien dire. « An
 | Fichier | Déclencheur | Rôle |
 |---|---|---|
 | `ci.yml` | push et pull request | tests de l'API et de l'interface, construction et démarrage de l'image |
-| `cd.yml` | push sur `Production` | mêmes tests, puis publication de l'image sur GitHub Container Registry. Railway déploie la branche |
+| `cd.yml` | push sur `Production` | mêmes tests, puis publication de l'image sur GitHub Container Registry. Cloudflare déploie la branche |
 | `ct.yml` | chaque lundi, ou à la main | contrôle qualité du modèle actif ; réentraînement si une adresse de données est fournie |
 
 Le jeu d'entraînement complet n'est pas dans git (DVC sans serveur distant). Pour réentraîner depuis GitHub, ajoutez le

@@ -1,4 +1,4 @@
-# Deployment image (Railway or any Docker host): API + Streamlit in one container. Build context: avis-clients/.
+# Deployment image (Cloudflare Containers or any Docker host): API + Streamlit in one container. Build context: avis-clients/.
 # Local development keeps using docker-compose.yml.
 FROM python:3.13-slim
 WORKDIR /app
