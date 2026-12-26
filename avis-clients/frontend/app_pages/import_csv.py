@@ -27,7 +27,7 @@ def show(res: dict) -> None:
 st.title("Import CSV")
 st.caption("Classez un fichier CSV d'avis en une fois (5 Mo, 10 000 lignes max).")
 st.markdown("CSV UTF-8, séparateur virgule, en-tête obligatoire avec la colonne `text` ; colonnes optionnelles `id`, `date` (AAAA-MM-JJ), "
-            "`source`, `product`.")
+            "`source`, `product`, `city` (ou `ville`).")
 info = None
 with api_errors():
     info = models_info()

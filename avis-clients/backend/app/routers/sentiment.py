@@ -12,6 +12,7 @@ from app.models import ImportJob, Prediction, Review, User, utcnow
 from app.schemas import ERRORS, BatchJsonIn, CompareIn, CompareOut, BatchOut, Label, PredictIn, PredictOut, StatisticsOut
 from app.services import analytics, csv_import, twin
 from app.services.classifier import classify
+from app.services.geo import canonical_city
 
 router = APIRouter(prefix="/sentiment", tags=["sentiment"])
 
@@ -25,7 +26,7 @@ def _store(db: Session, user: User, kind: str, filename, items: list[dict], pred
     db.add(job)
     db.flush()
     reviews = [Review(job_id=job.id, user_id=user.id, external_id=it.get("external_id"), text=it["text"], source=it.get("source"),
-                      product=it.get("product"), period_date=it.get("period_date") or now.date()) for it in items]
+                      product=it.get("product"), city=canonical_city(it.get("city")), period_date=it.get("period_date") or now.date()) for it in items]
     db.add_all(reviews)
     db.flush()
     rows = [Prediction(review_id=r.id, label=p["label"], score_positif=p["scores"]["positif"], score_neutre=p["scores"]["neutre"],

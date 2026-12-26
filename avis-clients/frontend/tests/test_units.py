@@ -60,3 +60,18 @@ def test_unreachable_server(monkeypatch):
 def test_simulation_body_leaves_out_the_granularity():
     body = build_body("add_reviews", {"label": "negatif", "percent": 10.0}, {"date_from": date(2026, 1, 2), "granularity": "day", "source": "web"}, " n ")
     assert body == {"type": "add_reviews", "date_from": "2026-01-02", "source": "web", "label": "negatif", "percent": 10.0, "name": "n"}
+
+
+def _city(name, total, negative):
+    return {"city": name, "country": "X", "total": total, "counts": {"positif": total - negative, "neutre": 0, "negatif": negative},
+            "shares": {"positif": 100 * (total - negative) / total, "neutre": 0.0, "negatif": 100 * negative / total}}
+
+
+def test_simulated_analyst_ranks_only_cities_with_enough_reviews():
+    from avis_ui.twin.interpret import interpret
+
+    reading = interpret([_city("Rouge", 100, 80), _city("Verte", 100, 10), _city("Rare", 2, 2)], demo_located=5)
+    hot = reading.split("#### Points chauds")[1].split("####")[0]
+    assert hot.index("Rouge") < hot.index("Verte") and "Rare" not in hot
+    assert "Priorité à **Rouge**" in reading and "au hasard" in reading
+    assert "rien à interpréter" in interpret([])

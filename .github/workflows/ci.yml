@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main, Production]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Tests API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: avis-clients
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: avis-clients/backend/requirements.txt
+      - name: Install (without XLM-R, its weights are not in git)
+        run: |
+          grep -vE '^(transformers|sentencepiece)' backend/requirements.txt > /tmp/requirements.txt
+          pip install -r /tmp/requirements.txt
+      - run: python -m pytest tests -q
+        working-directory: avis-clients/backend
+
+  frontend:
+    name: Tests interface
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: avis-clients/*/requirements*.txt
+      - name: Install
+        run: |
+          grep -vE '^(transformers|sentencepiece)' avis-clients/backend/requirements.txt > /tmp/requirements.txt
+          pip install -r /tmp/requirements.txt -r avis-clients/frontend/requirements-dev.txt
+      - run: python -m pytest tests -q
+        working-directory: avis-clients/frontend
+
+  image:
+    name: Image de déploiement
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t sentimentai avis-clients
+      - name: Démarrer et vérifier
+        run: |
+          docker run -d --name app -p 8501:8501 -e SEED_DEMO=1 \
+            -e JWT_SECRET=ci-only-secret-0123456789abcdef0123456789 \
+            -e ADMIN_PASSWORD=ci-only-admin -e ANALYST_PASSWORD=ci-only-analyst sentimentai
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8501/_stcore/health && docker exec app python -c \
+              "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health')"; then exit 0; fi
+            sleep 2
+          done
+          docker logs app
+          exit 1

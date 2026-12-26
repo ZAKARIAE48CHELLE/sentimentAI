@@ -103,3 +103,16 @@ def test_someone_elses_scenario_cannot_be_deleted():
     r = requests.post(f"{API}/digital-twin/simulate", headers=auth("admin"), timeout=20, json={"type": "add_reviews", "label": "positif", "percent": 5})
     at = open_page("analyst", "jumeau", tab="Scénarios")
     assert f"delete_{r.json()['scenario_id']}" not in {b.key for b in at.button}
+
+
+def test_world_map_and_simulated_reading():
+    at = open_page("analyst", "classer")
+    at.text_area(key="classify_text").set_value("service nul")
+    at.text_input(key="classify_city").set_value("Casablanca")
+    next(b for b in at.button if b.label == "Classer").click().run()
+    at = open_page("analyst", "jumeau", tab="Carte mondiale")
+    assert not at.exception
+    assert any(m.value == "Casablanca" for m in at.metric)
+    next(b for b in at.button if b.label == "Interpréter la carte").click().run()
+    assert not at.exception
+    assert any("Vue d'ensemble" in m.value for m in at.markdown)

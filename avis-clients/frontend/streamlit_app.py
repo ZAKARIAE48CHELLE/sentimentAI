@@ -1,17 +1,20 @@
 """Entry point: sign-in gate and navigation. Run with `streamlit run streamlit_app.py`."""
 import streamlit as st
 
+from avis_ui import style
 from avis_ui.client import ApiError
 from avis_ui.fmt import esc
 from avis_ui.session import current_user, is_admin, login, logout
 from avis_ui.widgets import show_error
 
 st.set_page_config(page_title="Avis clients", page_icon=":material/reviews:", layout="wide")
+style.apply()
 
 
 def login_form() -> None:
     _, middle, _ = st.columns([1, 2, 1])
     with middle:
+        st.markdown(":blue-badge[:material/insights: SentimentAI] :violet-badge[:material/public: Jumeau numérique]")
         st.title("Avis clients")
         st.markdown("Le sentiment de vos clients, classé et suivi au jour le jour.")
         if notice := st.session_state.get("login_notice"):
@@ -37,6 +40,7 @@ def login_form() -> None:
 def user_panel() -> None:
     user = current_user()
     with st.sidebar:
+        st.markdown("### :material/insights: SentimentAI")
         st.markdown(f"**{esc(user['username'])}**  \n{'administrateur' if is_admin() else 'analyste'}")
         st.button("Déconnexion", icon=":material/logout:", on_click=logout)
 

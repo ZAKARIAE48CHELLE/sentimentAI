@@ -8,6 +8,7 @@ from fastapi import UploadFile
 
 from app import config
 from app.errors import ApiError
+from app.services.geo import canonical_city
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -72,7 +73,7 @@ def validate_row(line: int, raw: dict) -> tuple[dict | None, list[dict]]:
             period = date.fromisoformat(d)
         except ValueError:
             errs.append({"line": line, "field": "date", "message": "date invalide (attendu YYYY-MM-DD)"})
-    for f in ("source", "product"):
+    for f in ("source", "product", "city", "ville"):
         if (v := s(f)) and len(v) > 100:
             errs.append({"line": line, "field": f, "message": f"{f} > 100 caractères"})
     ext = s("id")
@@ -81,6 +82,7 @@ def validate_row(line: int, raw: dict) -> tuple[dict | None, list[dict]]:
     if errs:
         return None, errs
     return {"line": line, "text": text, "source": s("source") or None, "product": s("product") or None,
+            "city": canonical_city(s("city") or s("ville")),
             "period_date": period, "external_id": ext or None}, []
 
 
