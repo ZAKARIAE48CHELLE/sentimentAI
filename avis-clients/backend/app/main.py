@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import config, errors
 from app.db import init_db
+from app.services import demo
 from app.routers import admin, auth, feedback, history, misc, sentiment, twin
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -22,6 +23,7 @@ async def lifespan(_: FastAPI):
             load_predictor(version)
         except Exception:  # missing/corrupt model: the API still starts; that model's endpoints answer 503
             pass
+    demo.seed_if_empty(load_predictor, sentiment._store)
     yield
 
 

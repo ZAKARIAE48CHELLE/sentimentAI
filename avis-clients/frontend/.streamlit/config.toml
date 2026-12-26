@@ -10,3 +10,17 @@ toolbarMode = "minimal"
 
 [theme]
 primaryColor = "#4f46e5"
+backgroundColor = "#f6f7fb"
+secondaryBackgroundColor = "#eef0f8"
+textColor = "#0f172a"
+borderColor = "#e2e5f0"
+showWidgetBorder = true
+baseRadius = "0.7rem"
+font = "sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#111827"
+secondaryBackgroundColor = "#1f2937"
+textColor = "#e5e7eb"
+borderColor = "#374151"
+primaryColor = "#818cf8"

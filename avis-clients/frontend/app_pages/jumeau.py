@@ -1,9 +1,9 @@
 import streamlit as st
 
 from avis_ui.config import GRANULARITIES, MAX_META_CHARS
-from avis_ui.twin import alerts, overview, scenarios, simulate, trend
+from avis_ui.twin import alerts, heatmap, overview, scenarios, simulate, trend
 
-SECTIONS = {"overview": "Vue d'ensemble", "trend": "Tendance et projection", "alerts": "Alertes", "simulate": "Simulation", "scenarios": "Scénarios"}
+SECTIONS = {"overview": "Vue d'ensemble", "map": "Carte mondiale", "trend": "Tendance et projection", "alerts": "Alertes", "simulate": "Simulation", "scenarios": "Scénarios"}
 
 
 def scope_filters() -> dict:
@@ -29,6 +29,8 @@ section = st.segmented_control("Section", list(SECTIONS), format_func=SECTIONS.g
                                bind="query-params", label_visibility="collapsed")
 if section == "overview":
     overview.render(scope)
+elif section == "map":
+    heatmap.render(scope)
 elif section == "trend":
     trend.render(scope)
 elif section == "alerts":

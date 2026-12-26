@@ -45,6 +45,7 @@ class Review(Base):
     text: Mapped[str] = mapped_column(Text)
     source: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     product: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     period_date: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 

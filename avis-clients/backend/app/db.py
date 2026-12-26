@@ -23,6 +23,10 @@ def _ensure_columns(eng=None) -> None:
     if "twin_scenarios" in insp.get_table_names() and "details" not in {c["name"] for c in insp.get_columns("twin_scenarios")}:
         with eng.begin() as conn:
             conn.execute(text("ALTER TABLE twin_scenarios ADD COLUMN details JSON"))
+    if "reviews" in insp.get_table_names() and "city" not in {c["name"] for c in insp.get_columns("reviews")}:
+        with eng.begin() as conn:
+            conn.execute(text("ALTER TABLE reviews ADD COLUMN city VARCHAR(100)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_reviews_city ON reviews (city)"))
 
 
 def init_db() -> None:

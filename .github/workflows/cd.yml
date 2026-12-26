@@ -1,0 +1,32 @@
+# Production: tests, then publish the deployment image. Railway deploys the Production branch itself
+# (enable "Wait for CI" there so it only deploys when these checks pass).
+name: CD
+
+on:
+  push:
+    branches: [Production]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publier l'image
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -t "$IMAGE:production" -t "$IMAGE:$GITHUB_SHA" avis-clients
+          docker push --all-tags "$IMAGE"

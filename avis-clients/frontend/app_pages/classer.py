@@ -15,8 +15,9 @@ def reset() -> None:
         st.session_state.pop(key, None)
 
 
-def predict(text: str, source: str, product: str, model: str | None) -> None:
-    body = {"text": text, **({"source": source.strip()} if source.strip() else {}), **({"product": product.strip()} if product.strip() else {})}
+def predict(text: str, source: str, product: str, city: str, model: str | None) -> None:
+    body = {"text": text, **({"source": source.strip()} if source.strip() else {}), **({"product": product.strip()} if product.strip() else {}),
+            **({"city": city.strip()} if city.strip() else {})}
     with st.spinner("Classification…"):
         st.session_state[RESULT] = call("POST", "/sentiment/predict", params={"model_version": model}, json=body)
 
@@ -75,9 +76,10 @@ with api_errors():
 
 with st.form("classify"):
     text = st.text_area("Texte de l'avis", max_chars=MAX_TEXT_CHARS, height=140, key="classify_text")
-    left, middle, right = st.columns(3)
+    left, middle, town, right = st.columns(4)
     source = left.text_input("Source (optionnel)", max_chars=MAX_META_CHARS, key="classify_source")
     product = middle.text_input("Produit (optionnel)", max_chars=MAX_META_CHARS, key="classify_product")
+    city = town.text_input("Ville (optionnel)", max_chars=MAX_META_CHARS, key="classify_city", help="Affichée sur la carte mondiale du jumeau numérique.")
     with right:
         model = model_select(info, key="classify_model")
     with st.container(horizontal=True):
@@ -92,7 +94,7 @@ if do_predict or do_compare:
     else:
         with api_errors():
             if do_predict:
-                predict(text, source, product, model)
+                predict(text, source, product, city, model)
             else:
                 compare(text)
 

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Starts the API (private, inside the container) and the Streamlit interface (public, on $PORT).
+set -euo pipefail
+
+# A public deployment must never run with the development secrets written in the code.
+for name in JWT_SECRET ADMIN_PASSWORD ANALYST_PASSWORD; do
+  if [ -z "${!name:-}" ]; then
+    echo "Missing environment variable $name: set it in the hosting provider before starting." >&2
+    exit 1
+  fi
+done
+
+export DATABASE_URL="${DATABASE_URL:-sqlite:////app/data/avis.db}"  # add a PostgreSQL service to keep data between deploys
+export MODELS_DIR=/app/models AVIS_NLP_PATH=/app/nlp API_URL=http://127.0.0.1:8100
+
+(cd /app/backend && exec uvicorn app.main:app --host 127.0.0.1 --port 8100) &
+(cd /app/frontend && exec streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port="${PORT:-8501}" --server.headless=true) &
+wait -n  # if either process stops, stop the container so the host restarts it
+exit 1
