@@ -40,7 +40,7 @@ def login_form() -> None:
 def user_panel() -> None:
     user = current_user()
     with st.sidebar:
-        st.markdown("### :material/insights: SentimentAI")
+        st.caption(":material/insights: SENTIMENTAI")
         st.markdown(f"**{esc(user['username'])}**  \n{'administrateur' if is_admin() else 'analyste'}")
         st.button("Déconnexion", icon=":material/logout:", on_click=logout)
 
