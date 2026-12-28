@@ -69,7 +69,13 @@ def dataset(df, name, source):
 
 
 def flat_metrics(m):
-    out = {"test_accuracy": m["accuracy"], "test_macro_f1": m["macro_f1"]}
+    out = {}
+    if "accuracy" in m and m["accuracy"] is not None:
+        out["test_accuracy"] = m["accuracy"]
+    if "macro_f1" in m and m["macro_f1"] is not None:
+        out["test_macro_f1"] = m["macro_f1"]
+    if "composite_score" in m and m["composite_score"] is not None:
+        out["fair_composite_score"] = m["composite_score"]
     for lab, v in m.get("per_class", {}).items():
         for k in ("precision", "recall", "f1"):
             out[f"test_{lab}_{k}"] = v[k]
@@ -78,6 +84,14 @@ def flat_metrics(m):
     for k, v in m.get("inference", {}).items():
         if isinstance(v, (int, float)):
             out[f"inference_{k}"] = v
+    for sname, svals in m.get("fair_eval", {}).items():
+        key = sname.replace(".csv", "")
+        if "macro_f1" in svals and svals["macro_f1"] is not None:
+            out[f"fair_{key}_macro_f1"] = svals["macro_f1"]
+        if "accuracy" in svals and svals["accuracy"] is not None:
+            out[f"fair_{key}_accuracy"] = svals["accuracy"]
+        if "recall" in svals and "neutre" in svals["recall"]:
+            out[f"fair_{key}_neutre_recall"] = svals["recall"]["neutre"]
     return out
 
 
@@ -102,27 +116,35 @@ def main():
 
     mlflow.set_experiment("avis-clients")
     registry = json.loads((MODELS / "registry.json").read_text(encoding="utf-8"))
-    for v in registry["versions"]:
-        version, vdir = v["version"], MODELS / v["path"]
+    reg_versions = {v["version"] for v in registry["versions"]}
+    fair_eval_doc = json.loads((APP / "docs/fair_eval.json").read_text(encoding="utf-8")) if (APP / "docs/fair_eval.json").exists() else {}
+    all_model_dirs = sorted(p for p in MODELS.iterdir() if p.is_dir() and (p / "config.json").exists() and (p / "metrics.json").exists())
+    for vdir in all_model_dirs:
+        version = vdir.name
         cfg = json.loads((vdir / "config.json").read_text(encoding="utf-8"))
         metrics = json.loads((vdir / "metrics.json").read_text(encoding="utf-8"))
+        if "fair_eval" not in metrics and version in fair_eval_doc:
+            metrics = {**metrics, "fair_eval": fair_eval_doc[version]}
         with mlflow.start_run(run_name=version) as run:
             print(f"  {version}: datasets, params, metrics, artifacts", flush=True)
             for ctx, d in ds.items():
                 mlflow.log_input(d, context=ctx)
-            mlflow.set_tags({**data_tags, "model_version": version, "classifier": v.get("classifier", ""),
-                             "served_default": str(version == registry["active"]), "trained_at": v.get("trained_at", ""),
+            mlflow.set_tags({**data_tags, "model_version": version, "classifier": cfg.get("classifier", ""),
+                             "in_registry": str(version in reg_versions),
+                             "served_default": str(version == registry["active"]), "trained_at": cfg.get("trained_at", ""),
                              "data.split_rule": "val = 10% stratified (seed 42) of train.csv; test = test.csv; "
                                                 "rows whose normalized text is in train removed from val/test"})
             params = {"split_train_rows": len(train), "split_val_rows": len(val), "split_test_rows": len(test)}
             params.update({f"leakage_removed_{k}": n for k, n in leakage.items()})
             hp = cfg.get("hyperparameters", {})
-            for k, x in (cfg.get("augmentation") or {}).items():  # sentiment-v2: arabizi transliteration + lexicon
+            for k, x in (cfg.get("augmentation") or {}).items():  # sentiment-v2/v4: arabizi transliteration + lexicon
                 params[f"aug_{k}"] = str(x)[:250]
+            if cfg.get("members"):
+                params["ensemble_members"] = json.dumps(cfg["members"])[:250]
             if cfg.get("preprocess"):
                 params["preprocess"] = cfg["preprocess"]
             params.update({f"hp_{k}": str(x)[:250] for k, x in hp.items()})
-            for k in ("base_model", "max_len", "preprocessing", "training", "sklearn_version"):
+            for k in ("base_model", "max_len", "preprocessing", "training", "sklearn_version", "train_rows"):
                 if k in cfg:
                     params[k] = str(cfg[k])[:250]
             mlflow.log_params(params)
@@ -136,13 +158,18 @@ def main():
             for f in ("config.json", "metrics.json", "confusion_matrix.json", "error_analysis.json"):
                 if (vdir / f).exists():
                     mlflow.log_artifact(str(vdir / f), "model_files")
-            mlflow.log_artifact(str(APP / "docs/EVALUATION.md"), "report")
-            if (APP / "docs/darija_eval.json").exists():
-                mlflow.log_artifact(str(APP / "docs/darija_eval.json"), "report")
+            for doc in ("EVALUATION.md", "MODELS_COMPARISON.md", "darija_eval.json", "fair_eval.json"):
+                if (APP / "docs" / doc).exists():
+                    mlflow.log_artifact(str(APP / "docs" / doc), "report")
             if cfg.get("type") == "transformer" or "xlmr" in version:
                 weights = vdir / cfg.get("weights", "hf") / "model.safetensors"
-                mlflow.set_tags({"weights_path": str(weights.parent), "weights_md5": md5(weights)})
-            else:
+                if weights.exists():
+                    mlflow.set_tags({"weights_path": str(weights.parent), "weights_md5": md5(weights)})
+                else:
+                    mlflow.set_tag("weights_path", f"{weights.parent} (missing locally)")
+            elif cfg.get("type") == "ensemble":
+                mlflow.set_tag("ensemble_members", json.dumps(cfg.get("members", [])))
+            elif (vdir / "pipeline.joblib").exists():
                 import joblib
                 pipe = joblib.load(vdir / "pipeline.joblib")
                 name = {"svm": "avis-sentiment-svm", "logreg": "avis-sentiment-logreg"}.get(cfg.get("classifier"), version)

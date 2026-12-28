@@ -18,6 +18,12 @@
       "path": "sentiment-logreg-v4",
       "classifier": "logreg",
       "trained_at": "2026-12-27T18:23:09+00:00"
+    },
+    {
+      "version": "sentiment-v4",
+      "path": "sentiment-v4",
+      "classifier": "svm",
+      "trained_at": "2026-12-27T18:23:09+00:00"
     }
   ]
 }

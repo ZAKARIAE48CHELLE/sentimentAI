@@ -32,7 +32,7 @@ def test_choosing_another_model():
 def test_compare_models_shows_disagreement_and_the_missing_model():
     at = ok(classify(open_page("analyst", "classer"), "colis reçu", "Comparer tous les modèles"))
     df = at.dataframe[0].value
-    assert len(df) == 3 and "pas d'accord" in at.warning[0].value
+    assert len(df) == 4 and "pas d'accord" in at.warning[0].value
     assert df["Confiance"].isna().sum() == 1
 
 
@@ -87,7 +87,7 @@ def test_only_admins_can_see_everyone(seeded):
     assert "analyst" in set(ok(press(at, "Appliquer")).dataframe[0].value["Utilisateur"])
 
 
-@pytest.mark.parametrize("version", ["sentiment-xlmr-v3", "sentiment-ensemble-v4", "sentiment-logreg-v4"])
+@pytest.mark.parametrize("version", ["sentiment-xlmr-v3", "sentiment-ensemble-v4", "sentiment-logreg-v4", "sentiment-v4"])
 def test_model_page(version):
     at = open_page("analyst", "modele")
     at = ok(field(at.selectbox, "Détails du modèle").set_value(version).run())
