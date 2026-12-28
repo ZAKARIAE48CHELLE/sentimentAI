@@ -1,0 +1,47 @@
+{
+  "model_version": "sentiment-ensemble-v4",
+  "classifier": "soft-vote",
+  "n_test": 84423,
+  "macro_f1": 0.7745,
+  "composite_score": 0.7189,
+  "members": [
+    {
+      "version": "sentiment-v4",
+      "weight": 0.3
+    },
+    {
+      "version": "sentiment-logreg-v4",
+      "weight": 0.7
+    }
+  ],
+  "fair_eval": {
+    "general": {
+      "n": 84423,
+      "macro_f1": 0.7745
+    },
+    "arabizi_test": {
+      "n": 4000,
+      "macro_f1": 0.6592
+    },
+    "unseen_vocab": {
+      "macro_f1": 0.7731
+    },
+    "amazon_balanced_test": {
+      "n": 6000,
+      "macro_f1": 0.6361
+    },
+    "neutral_fr": {
+      "n": 2000,
+      "recall": {
+        "neutre": 0.639
+      }
+    },
+    "neutral_darija": {
+      "n": 555,
+      "recall": {
+        "neutre": 0.872
+      }
+    }
+  },
+  "device": "cpu"
+}

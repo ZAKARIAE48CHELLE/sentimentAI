@@ -43,6 +43,34 @@ class _TransformerPipeline:
         return out
 
 
+class _EnsemblePipeline:
+    """Weighted soft-voting ensemble over existing versioned models (no duplicate weights on disk)."""
+
+    def __init__(self, models_dir, members):
+        import numpy as np
+
+        self.np = np
+        self.models = []
+        total_w = sum(float(m["weight"]) for m in members if float(m["weight"]) > 0)
+        if total_w <= 0:
+            raise ModelUnavailable("ensemble has no positive weights")
+        for m in members:
+            w = float(m["weight"])
+            if w <= 0:
+                continue
+            self.models.append((SentimentPredictor(models_dir, m["version"]), w / total_w))
+        self.classes_ = list(LABELS)
+
+    def predict_proba(self, texts):
+        acc = self.np.zeros((len(texts), len(self.classes_)), dtype=self.np.float64)
+        for model, w in self.models:
+            preds = model.predict(texts)
+            for i, p in enumerate(preds):
+                for j, lab in enumerate(self.classes_):
+                    acc[i, j] += w * p["scores"][lab]
+        return acc.tolist()
+
+
 class SentimentPredictor:
     def __init__(self, models_dir, version=None):
         models_dir = Path(models_dir)
@@ -54,6 +82,8 @@ class SentimentPredictor:
             if cfg.get("type") == "transformer":
                 self.pipeline = _TransformerPipeline(models_dir / version / cfg.get("weights", "hf"),
                                                      int(cfg.get("max_len", 128)))
+            elif cfg.get("type") == "ensemble":
+                self.pipeline = _EnsemblePipeline(models_dir, cfg["members"])
             else:
                 self.pipeline = joblib.load(models_dir / version / "pipeline.joblib")
             classes = [str(c) for c in self.pipeline.classes_]

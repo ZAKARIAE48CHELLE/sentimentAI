@@ -1,35 +1,23 @@
 {
-  "active": "sentiment-v2",
+  "active": "sentiment-xlmr-v3",
   "versions": [
     {
-      "version": "sentiment-v1",
-      "path": "sentiment-v1",
-      "classifier": "svm",
-      "trained_at": "2026-12-17T19:45:04+00:00"
-    },
-    {
-      "version": "sentiment-logreg-v1",
-      "path": "sentiment-logreg-v1",
-      "classifier": "logreg",
-      "trained_at": "2026-12-17T19:45:04+00:00"
-    },
-    {
-      "version": "sentiment-xlmr-v1",
-      "path": "sentiment-xlmr-v1",
+      "version": "sentiment-xlmr-v3",
+      "path": "sentiment-xlmr-v3",
       "classifier": "xlm-roberta",
-      "trained_at": "2026-12-17T18:17:41.854951+00:00"
+      "trained_at": "2026-12-28T00:01:10+00:00"
     },
     {
-      "version": "sentiment-v2",
-      "path": "sentiment-v2",
-      "classifier": "svm",
-      "trained_at": "2026-12-21T16:57:54+00:00"
+      "version": "sentiment-ensemble-v4",
+      "path": "sentiment-ensemble-v4",
+      "classifier": "soft-vote",
+      "trained_at": "2026-12-27T19:05:49+00:00"
     },
     {
-      "version": "sentiment-logreg-v2",
-      "path": "sentiment-logreg-v2",
+      "version": "sentiment-logreg-v4",
+      "path": "sentiment-logreg-v4",
       "classifier": "logreg",
-      "trained_at": "2026-12-21T16:57:54+00:00"
+      "trained_at": "2026-12-27T18:23:09+00:00"
     }
   ]
 }

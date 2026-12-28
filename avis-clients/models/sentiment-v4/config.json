@@ -1,0 +1,60 @@
+{
+  "model_version": "sentiment-v4",
+  "labels": [
+    "negatif",
+    "neutre",
+    "positif"
+  ],
+  "trained_at": "2026-12-27T18:08:05+00:00",
+  "sklearn_version": "1.7.2",
+  "classifier": "svm",
+  "preprocess": "normalize_v2",
+  "hyperparameters": {
+    "C": 0.25,
+    "class_weight": "balanced",
+    "seed_weight": 3.0,
+    "amazon_weight": 0.5,
+    "darija_neutral_weight": 2.0,
+    "word_tfidf": "1-2 grams, min_df 2, max_df 0.95, max_features 150000, sublinear",
+    "char_tfidf": "char_wb 2-5, min_df 2, max_df 0.95, max_features 250000, sublinear",
+    "calibration": "sigmoid cv=3"
+  },
+  "selection": {
+    "metric": "val macro F1",
+    "tuning_on": "100000 train rows",
+    "grid": {
+      "svm": {
+        "0.25": 0.7335,
+        "0.5": 0.7316,
+        "1.0": 0.7245
+      },
+      "logreg": {
+        "2.0": 0.7262,
+        "4.0": 0.7248,
+        "8.0": 0.7221
+      }
+    }
+  },
+  "augmentation": {
+    "arabizi_translit": 19720,
+    "darija_seed_train": 1861,
+    "user_feedback": 845,
+    "amazon_balanced_train": 83958,
+    "darija_neutral_train": 2222
+  },
+  "data": {
+    "train.csv": "91c1d240b6f31cdc645ba7e66f10ac4e1abc85b714d4e4232fde1ac539622151",
+    "test.csv": "15fb3925d548b83c6a27157b8da9b40899141226a483208e632c9d8fb7297840"
+  },
+  "split_sizes": {
+    "train": 306908,
+    "val": 33761,
+    "test": 84423
+  },
+  "leakage_removed": {
+    "val_in_train": 305,
+    "test_in_train": 799,
+    "val_in_test": 35
+  },
+  "leak_free_fair_train": true
+}

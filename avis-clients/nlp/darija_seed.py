@@ -53,7 +53,8 @@ NEG = [  # insults, profanity, complaints
 _SKIP = set()  # entries to keep in the file but never use
 
 POS = [
-    ["zwin", "zwina", "zwin bzaf", "zwinin", "zwin 3lik", "zouine", "zouin"],
+    ["zwin", "zwina", "zwin bzaf", "zwinin", "zwin 3lik", "zouine", "zouin",
+     "mziwn", "mziwna", "mziwen", "mzwin", "mzywn", "mzywna", "zwiwn", "zwiwna"],
     ["mezyan", "mzyan", "mezyana", "mzyana", "mezyan bzaf", "mzyan bzaf", "mezian"],
     ["top", "top top", "toop", "top 3lik", "topppp"],
     ["nadi", "nadia", "nadi bzaf", "nqi", "nqiya", "naqi", "na9i", "n9i bzaf"],
@@ -79,6 +80,19 @@ POS = [
     ["livraison sari3a", "livraison s7i7a", "livraison mezyana", "livraison zwina", "livraison ssari3a bzaf"],
     ["khedma nadia", "khdma nqiya", "khedma mezyana", "khdma zwina", "khedma top", "khdma 7asna", "khedma mrtba"],
     ["bessa7a", "bsa7a", "bessah", "bessa7a 3lik", "b sa7a w raha"],
+    ["wa3er", "wa3ra", "wa3rin", "w3er", "wa3er bzaf", "wa3ra bzaf", "hadchi wa3er"],
+    ["f lmostawa", "fel mostawa", "f almostawa", "f lmostawa l3ali", "mostawa 3ali"],
+    ["taman monassib", "taman mzian", "taman mezyan", "rkhis w zwin", "rkhis bzaf", "prix monassib", "taman m39oul"],
+    ["jayid", "jayda", "jayid bzaf", "momtaz", "momtaza", "khedma momtaza", "service momtaz"],
+    ["7sen mn kolchi", "a7sen wahed", "7sen menhom", "afdal wahed", "afdal service", "a7sen produit"],
+    ["bghit nchkrkom", "kanchkrkom", "kanchkrkom bzaf", "chokr bzaf", "shukran likom bzaf"],
+    ["khasni nchrih tani", "ghadi nchrih tani", "kanrecommandih", "kanwssi bih", "nseh bikom", "nass7 bih"],
+    ["machallah", "ma chaa allah", "allah yhfdk", "allah y7fdk", "allah yhfdak", "tbarkallah 3likom"],
+    ["raw3a", "rawe3a", "raw3a bzaf", "kat3jebni", "kat3jbni", "ka3jebni bzaf", "3jabni bzaf"],
+    ["kolchi nadi", "kolchi mezyan", "kolchi zwin", "kolchi top", "hadchi zwin", "hadchi nadi"],
+    ["sara7a wa3er", "sara7a zwin", "sara7a mezyan", "sara7a top", "sara7a nadi"],
+    ["service wa3er", "khedma wa3ra", "produit wa3er", "qualite zwina", "qualite nadia", "qualite top"],
+    ["mrtah bzaf", "frhan bzaf", "radi bzaf", "mstahel", "ystahel", "ystahel kol khir"],
 ]
 
 NEU = [  # questions, facts, information, lukewarm
@@ -100,9 +114,11 @@ NEU = [  # questions, facts, information, lukewarm
 ]
 
 NEG_CTX = ["{x}", "{x}", "{x} !!", "wallah {x}", "{x} wallah", "{n} {x}", "{n} {x} bzaf", "had {n} {x}", "{x} 3la had {n}",
-           "{x} w ma kayn 7ta 7al", "chof had {n} {x}", "{x} hhh", "{x} 🤮", "{x} 😡", "{x} 👎"]
+           "{x} w ma kayn 7ta 7al", "chof had {n} {x}", "{x} hhh", "{x} 🤮", "{x} 😡", "{x} 👎",
+           "hadchi {x}", "sara7a {x}", "kolchi {x}", "wallah hadchi {x}", "sara7a had {n} {x}"]
 POS_CTX = ["{x}", "{x}", "{x} !!", "wallah {x}", "{x} wallah", "{n} {x}", "{n} {x} bzaf", "had {n} {x}", "{x} 3la had {n}",
-           "{x} merci", "chof had {n} {x}", "{x} hhh", "{x} 😍", "{x} 👍", "{x} ❤️"]
+           "{x} merci", "chof had {n} {x}", "{x} hhh", "{x} 😍", "{x} 👍", "{x} ❤️",
+           "hadchi {x}", "sara7a {x}", "kolchi {x}", "wallah hadchi {x}", "sara7a had {n} {x}"]
 NEU_CTX = ["{x}", "{x}", "{x} ?", "salam {x}", "{x} svp", "{n} {x}", "{x} 3la had {n}", "bghit n3rf {x}", "{x} min fadlik",
            "salam, {x}", "{x} ?!", "{x} merci"]
 NOUNS = ["service", "livraison", "produit", "khedma", "restaurant", "application", "support", "prix", "magasin", "commande", "colis", "l9ahwa"]
@@ -150,6 +166,12 @@ PANEL = [
     ("zwin bzaf", "positif"), ("mezyan hamdullah", "positif"), ("top top merci bzaf", "positif"), ("3jebni bzaf", "positif"),
     ("khdma nqiya", "positif"), ("hania w zwina", "positif"), ("barakallahu fik", "positif"), ("livraison sari3a w produit mezyan", "positif"),
     ("bravo 3likom khedma top", "positif"), ("kan7bo had lmatjar", "positif"), ("chokran bzaf", "positif"),
+    ("hadchi zwin", "positif"), ("hadchi wa3er", "positif"), ("wa3er bzaf", "positif"), ("sara7a wa3er", "positif"),
+    ("f lmostawa", "positif"), ("7sen mn kolchi", "positif"), ("taman monassib", "positif"),
+    ("khasni nchrih tani", "positif"), ("bghit nchkrkom", "positif"), ("jayid", "positif"),
+    ("rkhis w zwin", "positif"), ("kolchi nadi", "positif"), ("momtaz", "positif"),
+    ("machallah", "positif"), ("raw3a", "positif"), ("kat3jebni", "positif"), ("allah yhfdk", "positif"),
+    ("allah yrdi 3lik", "positif"), ("khedma momtaza", "positif"), ("produit mziwn", "positif"),
     ("wa9ila 3adi", "neutre"), ("wasel lyoum", "neutre"), ("chhal taman", "neutre"), ("fin kayn lmagasin", "neutre"),
     ("tlabt lbare7 w wsal lyoum", "neutre"), ("labas 3lih", "neutre"),
 ]

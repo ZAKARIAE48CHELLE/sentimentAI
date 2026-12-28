@@ -1,0 +1,70 @@
+{
+  "model_version": "sentiment-xlmr-v3",
+  "classifier": "xlm-roberta-base (fine-tuned)",
+  "n_test": 85257,
+  "accuracy": 0.8721,
+  "macro_f1": 0.8733,
+  "fair_eval": {
+    "test.csv": {
+      "n": 85257,
+      "accuracy": 0.8721,
+      "macro_f1": 0.8733,
+      "recall": {
+        "negatif": 0.8636,
+        "neutre": 0.8965,
+        "positif": 0.8747
+      }
+    },
+    "arabizi_test.csv": {
+      "n": 4000,
+      "accuracy": 0.789,
+      "macro_f1": 0.6546,
+      "recall": {
+        "negatif": 0.8742,
+        "neutre": 0.3866,
+        "positif": 0.7066
+      }
+    },
+    "unseen_vocab_test.csv": {
+      "n": 454,
+      "accuracy": 0.7511,
+      "macro_f1": 0.7594,
+      "recall": {
+        "negatif": 0.6051,
+        "neutre": 0.9109,
+        "positif": 0.8291
+      }
+    },
+    "amazon_balanced_test.csv": {
+      "n": 6000,
+      "accuracy": 0.7037,
+      "macro_f1": 0.7089,
+      "recall": {
+        "negatif": 0.5615,
+        "neutre": 0.8245,
+        "positif": 0.725
+      }
+    },
+    "darija_neutral_test.csv": {
+      "n": 555,
+      "accuracy": 0.8901,
+      "macro_f1": 0.3139,
+      "recall": {
+        "negatif": 0.0,
+        "neutre": 0.8901,
+        "positif": 0.0
+      }
+    },
+    "neutral_fr_test.csv": {
+      "n": 2000,
+      "accuracy": 0.7945,
+      "macro_f1": 0.2952,
+      "recall": {
+        "negatif": 0.0,
+        "neutre": 0.7945,
+        "positif": 0.0
+      }
+    }
+  },
+  "device": "cuda fp16"
+}
