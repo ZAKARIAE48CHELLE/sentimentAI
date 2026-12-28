@@ -3,9 +3,31 @@ import pytest
 
 from conftest import ROOT
 
+def _has_weights(path):
+    import json
+    cfg_path = path / "config.json"
+    if (path / "pipeline.joblib").exists() or (path / "hf" / "config.json").exists():
+        return True
+    if cfg_path.exists():
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if cfg.get("type") == "ensemble":
+            return all(_has_weights(ROOT / "models" / m["version"]) for m in cfg.get("members", []))
+    return False
+
+
+def _active_has_weights():
+    import json
+    reg_path = ROOT / "models" / "registry.json"
+    if not reg_path.exists():
+        return False
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
+    active = reg.get("active")
+    return bool(active) and _has_weights(ROOT / "models" / active)
+
+
 pytestmark = [pytest.mark.real_model,
-              pytest.mark.skipif(not (ROOT / "models" / "registry.json").exists(),
-                                 reason="models/registry.json missing")]
+              pytest.mark.skipif(not _active_has_weights(),
+                                 reason="active model weights not present in git")]
 
 
 @pytest.fixture(scope="module")
@@ -27,11 +49,10 @@ def test_t1_t2_t3_real(predictor, text, label):
 
 
 def _versions():
-    """Registered versions whose weights are present (v1 and XLM-R weights are not in git)."""
+    """Registered versions whose weights are present (XLM-R and v4 weights are not in git)."""
     import json
     versions = json.loads((ROOT / "models" / "registry.json").read_text(encoding="utf-8"))["versions"]
-    return [v["version"] for v in versions
-            if (ROOT / "models" / v["path"] / "pipeline.joblib").exists() or (ROOT / "models" / v["path"] / "hf" / "config.json").exists()]
+    return [v["version"] for v in versions if _has_weights(ROOT / "models" / v["path"])]
 
 
 @pytest.mark.parametrize("text,label", [

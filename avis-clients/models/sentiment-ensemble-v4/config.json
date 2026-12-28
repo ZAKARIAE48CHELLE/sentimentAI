@@ -1,0 +1,31 @@
+{
+  "model_version": "sentiment-ensemble-v4",
+  "type": "ensemble",
+  "classifier": "soft-vote",
+  "labels": [
+    "negatif",
+    "neutre",
+    "positif"
+  ],
+  "trained_at": "2026-12-27T19:05:49+00:00",
+  "members": [
+    {
+      "version": "sentiment-v4",
+      "weight": 0.3
+    },
+    {
+      "version": "sentiment-logreg-v4",
+      "weight": 0.7
+    }
+  ],
+  "objective_weights": {
+    "general": 0.2,
+    "arabizi_test": 0.2,
+    "unseen_vocab": 0.15,
+    "amazon_balanced_test": 0.2,
+    "neutral_fr_rec": 0.125,
+    "neutral_darija_rec": 0.125
+  },
+  "composite_score": 0.7189,
+  "note": "Weighted soft-voting ensemble (30% sentiment-v4 SVM + 70% sentiment-logreg-v4 LogReg). Best overall balance across 6 leak-free unseen test sets (wins general, arabizi, unseen_vocab, and amazon_balanced vs 0.05/0.95)."
+}

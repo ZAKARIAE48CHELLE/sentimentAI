@@ -210,204 +210,204 @@
   "sentiment-v2": {
     "general": {
       "n": 84423,
-      "macro_f1": 0.8028,
+      "macro_f1": 0.8031,
       "accuracy": 0.8142,
       "recall": {
-        "negatif": 0.824,
-        "neutre": 0.726,
-        "positif": 0.824
+        "negatif": 0.816,
+        "neutre": 0.739,
+        "positif": 0.828
       }
     },
     "by_language": {
       "darija": {
         "n": 3853,
-        "macro_f1": 0.7231,
-        "accuracy": 0.8814,
+        "macro_f1": 0.7358,
+        "accuracy": 0.8817,
         "recall": {
-          "negatif": 0.893,
-          "neutre": 0.267,
-          "positif": 0.927
+          "negatif": 0.892,
+          "neutre": 0.318,
+          "positif": 0.924
         }
       },
       "darija_or_msa": {
         "n": 2433,
-        "macro_f1": 0.5275,
-        "accuracy": 0.8085,
+        "macro_f1": 0.527,
+        "accuracy": 0.8068,
         "recall": {
-          "negatif": 0.896,
+          "negatif": 0.889,
           "neutre": 0.0,
-          "positif": 0.664
+          "positif": 0.672
         }
       },
       "english": {
         "n": 43367,
-        "macro_f1": 0.7944,
+        "macro_f1": 0.7945,
         "accuracy": 0.7958,
         "recall": {
-          "negatif": 0.791,
-          "neutre": 0.756,
-          "positif": 0.816
+          "negatif": 0.782,
+          "neutre": 0.767,
+          "positif": 0.82
         }
       },
       "french": {
         "n": 31677,
-        "macro_f1": 0.5554,
-        "accuracy": 0.8329,
+        "macro_f1": 0.555,
+        "accuracy": 0.8323,
         "recall": {
-          "negatif": 0.841,
+          "negatif": 0.835,
           "neutre": 0.0,
-          "positif": 0.825
+          "positif": 0.83
         }
       },
       "msa": {
         "n": 1663,
-        "macro_f1": 0.6518,
-        "accuracy": 0.7084,
+        "macro_f1": 0.6639,
+        "accuracy": 0.7162,
         "recall": {
-          "negatif": 0.778,
-          "neutre": 0.365,
-          "positif": 0.843
+          "negatif": 0.773,
+          "neutre": 0.396,
+          "positif": 0.846
         }
       },
       "tunisian_likely": {
         "n": 1423,
-        "macro_f1": 0.6114,
-        "accuracy": 0.9143,
+        "macro_f1": 0.6144,
+        "accuracy": 0.9178,
         "recall": {
-          "negatif": 0.907,
+          "negatif": 0.9,
           "neutre": 0.0,
-          "positif": 0.921
+          "positif": 0.935
         }
       }
     },
     "arabizi_test": {
       "n": 4000,
-      "macro_f1": 0.6045,
-      "accuracy": 0.8093,
+      "macro_f1": 0.6111,
+      "accuracy": 0.8063,
       "recall": {
-        "negatif": 0.887,
-        "neutre": 0.109,
-        "positif": 0.758
+        "negatif": 0.86,
+        "neutre": 0.126,
+        "positif": 0.785
       }
     },
     "unseen_vocab": {
-      "n": 429,
-      "macro_f1": 0.7661,
-      "accuracy": 0.7669,
+      "n": 454,
+      "macro_f1": 0.7754,
+      "accuracy": 0.7643,
       "recall": {
-        "negatif": 0.842,
-        "neutre": 0.694,
-        "positif": 0.723
+        "negatif": 0.764,
+        "neutre": 0.792,
+        "positif": 0.747
       }
     },
     "panel": {
-      "n": 34,
-      "macro_f1": 1.0,
-      "accuracy": 1.0,
+      "n": 54,
+      "macro_f1": 0.985,
+      "accuracy": 0.9815,
       "recall": {
         "negatif": 1.0,
         "neutre": 1.0,
-        "positif": 1.0
+        "positif": 0.968
       }
     }
   },
   "sentiment-logreg-v2": {
     "general": {
       "n": 84423,
-      "macro_f1": 0.7818,
-      "accuracy": 0.7986,
+      "macro_f1": 0.7811,
+      "accuracy": 0.7965,
       "recall": {
-        "negatif": 0.793,
-        "neutre": 0.854,
-        "positif": 0.792
+        "negatif": 0.794,
+        "neutre": 0.841,
+        "positif": 0.79
       }
     },
     "by_language": {
       "darija": {
         "n": 3853,
-        "macro_f1": 0.7576,
-        "accuracy": 0.877,
+        "macro_f1": 0.7609,
+        "accuracy": 0.8775,
         "recall": {
-          "negatif": 0.872,
-          "neutre": 0.562,
-          "positif": 0.911
+          "negatif": 0.873,
+          "neutre": 0.568,
+          "positif": 0.91
         }
       },
       "darija_or_msa": {
         "n": 2433,
-        "macro_f1": 0.5166,
-        "accuracy": 0.7801,
+        "macro_f1": 0.5203,
+        "accuracy": 0.7834,
         "recall": {
-          "negatif": 0.843,
+          "negatif": 0.84,
           "neutre": 0.0,
-          "positif": 0.676
+          "positif": 0.69
         }
       },
       "english": {
         "n": 43367,
-        "macro_f1": 0.7659,
-        "accuracy": 0.7699,
+        "macro_f1": 0.7657,
+        "accuracy": 0.769,
         "recall": {
-          "negatif": 0.737,
-          "neutre": 0.871,
-          "positif": 0.757
+          "negatif": 0.734,
+          "neutre": 0.858,
+          "positif": 0.763
         }
       },
       "french": {
         "n": 31677,
-        "macro_f1": 0.5528,
-        "accuracy": 0.8283,
+        "macro_f1": 0.5498,
+        "accuracy": 0.824,
         "recall": {
-          "negatif": 0.835,
+          "negatif": 0.841,
           "neutre": 0.0,
-          "positif": 0.821
+          "positif": 0.807
         }
       },
       "msa": {
         "n": 1663,
-        "macro_f1": 0.708,
-        "accuracy": 0.7342,
+        "macro_f1": 0.7017,
+        "accuracy": 0.7312,
         "recall": {
-          "negatif": 0.698,
-          "neutre": 0.662,
-          "positif": 0.787
+          "negatif": 0.688,
+          "neutre": 0.633,
+          "positif": 0.8
         }
       },
       "tunisian_likely": {
         "n": 1423,
-        "macro_f1": 0.6124,
+        "macro_f1": 0.6122,
         "accuracy": 0.9065,
         "recall": {
-          "negatif": 0.886,
+          "negatif": 0.887,
           "neutre": 0.0,
-          "positif": 0.926
+          "positif": 0.925
         }
       }
     },
     "arabizi_test": {
       "n": 4000,
-      "macro_f1": 0.6578,
-      "accuracy": 0.8043,
+      "macro_f1": 0.6608,
+      "accuracy": 0.8047,
       "recall": {
-        "negatif": 0.851,
-        "neutre": 0.353,
-        "positif": 0.775
+        "negatif": 0.84,
+        "neutre": 0.336,
+        "positif": 0.791
       }
     },
     "unseen_vocab": {
-      "n": 429,
-      "macro_f1": 0.7964,
-      "accuracy": 0.7949,
+      "n": 454,
+      "macro_f1": 0.786,
+      "accuracy": 0.7797,
       "recall": {
-        "negatif": 0.765,
-        "neutre": 0.888,
-        "positif": 0.77
+        "negatif": 0.667,
+        "neutre": 0.941,
+        "positif": 0.816
       }
     },
     "panel": {
-      "n": 34,
-      "macro_f1": 0.9643,
-      "accuracy": 0.9706,
+      "n": 54,
+      "macro_f1": 0.9846,
+      "accuracy": 0.9815,
       "recall": {
         "negatif": 0.941,
         "neutre": 1.0,
@@ -548,7 +548,7 @@
       "sentiment-v1": "negatif",
       "sentiment-logreg-v1": "negatif",
       "sentiment-v2": "negatif",
-      "sentiment-logreg-v2": "neutre",
+      "sentiment-logreg-v2": "positif",
       "sentiment-xlmr-v1": "positif"
     },
     {
@@ -721,6 +721,126 @@
       "sentiment-v2": "neutre",
       "sentiment-logreg-v2": "neutre",
       "sentiment-xlmr-v1": "positif"
+    },
+    {
+      "text": "hadchi zwin",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "hadchi wa3er",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "wa3er bzaf",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "sara7a wa3er",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "f lmostawa",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "7sen mn kolchi",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "taman monassib",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "khasni nchrih tani",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "bghit nchkrkom",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "jayid",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "rkhis w zwin",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "kolchi nadi",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "momtaz",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "machallah",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "raw3a",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "kat3jebni",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "allah yhfdk",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "allah yrdi 3lik",
+      "expected": "positif",
+      "sentiment-v2": "negatif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "khedma momtaza",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
+    },
+    {
+      "text": "produit mziwn",
+      "expected": "positif",
+      "sentiment-v2": "positif",
+      "sentiment-logreg-v2": "positif"
     }
   ],
   "sentiment-xlmr-v1": {

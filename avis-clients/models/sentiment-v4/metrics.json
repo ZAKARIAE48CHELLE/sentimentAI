@@ -1,0 +1,19 @@
+{
+  "model_version": "sentiment-v4",
+  "classifier": "svm",
+  "n_test": 84423,
+  "accuracy": 0.7985,
+  "macro_f1": 0.759,
+  "val_macro_f1": 0.7612,
+  "device": "cpu",
+  "split_sizes": {
+    "train": 306908,
+    "val": 33761,
+    "test": 84423
+  },
+  "leakage_removed": {
+    "val_in_train": 305,
+    "test_in_train": 799,
+    "val_in_test": 35
+  }
+}

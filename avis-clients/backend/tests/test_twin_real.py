@@ -9,10 +9,21 @@ from conftest import ROOT, upload
 
 _REG = json.loads((ROOT / "models" / "registry.json").read_text(encoding="utf-8"))
 ACTIVE = _REG["active"]  # whichever model the registry serves
-OTHER = "sentiment-logreg-v2" if ACTIVE.endswith("v2") else "sentiment-logreg-v1"
+OTHER = next((v["version"] for v in _REG["versions"] if v["version"] != ACTIVE), ACTIVE)
+
+def _has_weights(path):
+    if (path / "pipeline.joblib").exists() or (path / "hf" / "config.json").exists():
+        return True
+    cfg_path = path / "config.json"
+    if cfg_path.exists():
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if cfg.get("type") == "ensemble":
+            return all(_has_weights(ROOT / "models" / m["version"]) for m in cfg.get("members", []))
+    return False
+
 
 pytestmark = [pytest.mark.real_model,
-              pytest.mark.skipif(not (ROOT / "models" / "sentiment-v1" / "pipeline.joblib").exists(), reason="model weights missing"),
+              pytest.mark.skipif(not _has_weights(ROOT / "models" / ACTIVE) or OTHER == ACTIVE, reason="active model weights missing"),
               pytest.mark.skipif(not (ROOT / "samples" / "airline_tweets_real.csv").exists(), reason="sample file missing")]
 
 

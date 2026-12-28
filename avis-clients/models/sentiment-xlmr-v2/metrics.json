@@ -1,0 +1,50 @@
+{
+  "model_version": "sentiment-xlmr-v2",
+  "classifier": "xlm-roberta-base (fine-tuned)",
+  "n_test": 85257,
+  "accuracy": 0.8596,
+  "macro_f1": 0.8583,
+  "fair_eval": {
+    "test.csv": {
+      "n": 85257,
+      "accuracy": 0.8596,
+      "macro_f1": 0.8583,
+      "recall": {
+        "negatif": 0.8527,
+        "neutre": 0.8878,
+        "positif": 0.86
+      }
+    },
+    "amazon_balanced_test.csv": {
+      "n": 6000,
+      "accuracy": 0.6983,
+      "macro_f1": 0.7028,
+      "recall": {
+        "negatif": 0.533,
+        "neutre": 0.835,
+        "positif": 0.727
+      }
+    },
+    "darija_neutral_test.csv": {
+      "n": 555,
+      "accuracy": 0.9045,
+      "macro_f1": 0.3166,
+      "recall": {
+        "negatif": 0.0,
+        "neutre": 0.9045,
+        "positif": 0.0
+      }
+    },
+    "neutral_fr_test.csv": {
+      "n": 2000,
+      "accuracy": 0.796,
+      "macro_f1": 0.2955,
+      "recall": {
+        "negatif": 0.0,
+        "neutre": 0.796,
+        "positif": 0.0
+      }
+    }
+  },
+  "device": "cuda fp16"
+}

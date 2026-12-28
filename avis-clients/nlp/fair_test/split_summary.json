@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "base_blocked_keys": 423292,
+  "amazon_balanced": {
+    "dedup_removed": 23,
+    "base_overlap_removed": 2,
+    "train_rows": 83958,
+    "test_rows": 6000,
+    "test_by_label": {
+      "negatif": 2000,
+      "neutre": 2000,
+      "positif": 2000
+    },
+    "test_by_lang": {
+      "english": 3000,
+      "french": 3000
+    }
+  },
+  "darija_neutral": {
+    "dedup_removed": 1,
+    "base_overlap_removed": 0,
+    "train_rows": 2222,
+    "test_rows": 555,
+    "test_by_lang": {
+      "darija": 470,
+      "algerian_darija": 85
+    }
+  },
+  "neutral_fr_test": {
+    "dedup_removed": 24,
+    "overlap_removed": 15022,
+    "available_clean_rows": 24819,
+    "test_rows": 2000
+  }
+}
