@@ -1,0 +1,5 @@
+outs:
+- md5: f95973903477e746ed0b29a71b3fa8d4
+  size: 418436
+  hash: md5
+  path: neutral_fr_test.csv

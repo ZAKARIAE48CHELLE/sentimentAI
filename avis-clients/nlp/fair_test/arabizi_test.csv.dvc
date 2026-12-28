@@ -1,0 +1,5 @@
+outs:
+- md5: 3c8087918f661db8bec77e6753171996
+  size: 518940
+  hash: md5
+  path: arabizi_test.csv
