@@ -25,14 +25,14 @@ def test_low_confidence_and_empty_text():
 
 def test_choosing_another_model():
     at = open_page("analyst", "classer")
-    at.selectbox(key="classify_model").set_value("sentiment-logreg-v1")
-    assert "sentiment-logreg-v1" in page_text(ok(classify(at, "colis reçu")))
+    at.selectbox(key="classify_model").set_value("sentiment-logreg-v4")
+    assert "sentiment-logreg-v4" in page_text(ok(classify(at, "colis reçu")))
 
 
 def test_compare_models_shows_disagreement_and_the_missing_model():
     at = ok(classify(open_page("analyst", "classer"), "colis reçu", "Comparer tous les modèles"))
     df = at.dataframe[0].value
-    assert len(df) == 5 and "pas d'accord" in at.warning[0].value
+    assert len(df) == 3 and "pas d'accord" in at.warning[0].value
     assert df["Confiance"].isna().sum() == 1
 
 
@@ -87,7 +87,7 @@ def test_only_admins_can_see_everyone(seeded):
     assert "analyst" in set(ok(press(at, "Appliquer")).dataframe[0].value["Utilisateur"])
 
 
-@pytest.mark.parametrize("version", ["sentiment-v2", "sentiment-logreg-v1", "sentiment-xlmr-v1"])
+@pytest.mark.parametrize("version", ["sentiment-xlmr-v3", "sentiment-ensemble-v4", "sentiment-logreg-v4"])
 def test_model_page(version):
     at = open_page("analyst", "modele")
     at = ok(field(at.selectbox, "Détails du modèle").set_value(version).run())

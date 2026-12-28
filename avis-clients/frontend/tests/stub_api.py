@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app import config, deps  # noqa: E402
 from app.main import create_app  # noqa: E402
 
-UNAVAILABLE = "sentiment-xlmr-v1"
+UNAVAILABLE = "sentiment-ensemble-v4"
 NEGATIVE = ("bad", "nul", "mauvais", "horrible")
 POSITIVE = ("good", "super", "bien", "excellent")
 
@@ -29,7 +29,7 @@ class KeywordPredictor:
             return "negatif"
         if any(w in text for w in POSITIVE):
             return "positif"
-        return "positif" if self.version.endswith("logreg-v1") else "neutre"  # one model disagrees on neutral text
+        return "positif" if self.version.endswith("logreg-v4") else "neutre"  # one model disagrees on neutral text
 
     def predict(self, texts: list[str]) -> list[dict]:
         out = []
@@ -41,13 +41,28 @@ class KeywordPredictor:
 
 
 def fill_predictors() -> None:
+    from app.errors import ApiError
+
     active = config.registry()["active"]
     for version in config.available_versions():
         if version != UNAVAILABLE:
             deps._predictors[version] = KeywordPredictor(version)
     deps._predictors[""] = KeywordPredictor(active)
 
+    orig_load = deps.load_predictor
+
+    def _stub_load(version: str | None = None):
+        if version == UNAVAILABLE:
+            raise ApiError(503, f"Modèle indisponible ({version})", "MODEL_UNAVAILABLE")
+        return orig_load(version)
+
+    deps.load_predictor = _stub_load
+    from app.routers import sentiment as sentiment_router
+    sentiment_router.load_predictor = _stub_load
+
 
 if __name__ == "__main__":
     fill_predictors()
-    uvicorn.run(create_app(), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+    app = create_app()
+    app.dependency_overrides[deps.get_predictor_loader] = lambda: deps.load_predictor
+    uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
