@@ -39,6 +39,6 @@ sentiment est fait par le vrai modèle ; la géographie ne veut rien dire. « An
 | `cd.yml` | push sur `Production` | mêmes tests, puis publication de l'image sur GitHub Container Registry. Cloudflare déploie la branche |
 | `ct.yml` | chaque lundi, ou à la main | contrôle qualité du modèle actif ; réentraînement si une adresse de données est fournie |
 
-Le jeu d'entraînement complet n'est pas dans git (DVC sans serveur distant). Pour réentraîner depuis GitHub, ajoutez le
+Le jeu d'entraînement complet n'est pas dans git (`train.csv` et `test.csv` ne sont pas non plus dans le Drive de DVC). Pour réentraîner depuis GitHub, ajoutez le
 secret `TRAIN_DATA_URL` : un zip contenant `train.csv` et `test.csv`. Le modèle réentraîné est publié comme artefact du
 workflow ; il n'est **jamais** mis en production automatiquement.

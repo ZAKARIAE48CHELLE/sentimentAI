@@ -57,24 +57,42 @@ Known limitation: the French data has no neutral class. Neutral French sentences
 
 ## Getting the data and model files
 
-The large files are not in git. Ask for the two zips (`sentimentAI-data.zip`, `sentimentAI-models.zip`),
-then unzip both **into the repo root**, keeping the folders they contain:
+The large files are not in git. They are in a private Google Drive folder that DVC uses as its remote
+(set in `.dvc/config`). Ask yasmineisak to share the folder with your Google account, then pull the model
+weights the app serves:
 
 ```bash
 git clone https://github.com/ZAKARIAE48CHELLE/sentimentAI.git
 cd sentimentAI
-# unzip sentimentAI-data.zip and sentimentAI-models.zip here
-pip install dvc
-dvc status data/kaggle.dvc Model/sentiment_dataset.csv.dvc   # "up to date" = files match
+pip install "dvc[gdrive]"
+dvc pull avis-clients/models/sentiment-xlmr-v3/hf.dvc \
+         avis-clients/models/sentiment-v4/pipeline.joblib.dvc \
+         avis-clients/models/sentiment-logreg-v4/pipeline.joblib.dvc     # about 1.2 GB
 ```
 
-The training outputs in `artifacts/` are not in the zips; rebuild them with `dvc repro`.
+DVC opens a browser for the Google sign-in the first time. If Google blocks DVC's default app, create your own
+OAuth client ([DVC guide](https://doc.dvc.org/user-guide/data-management/remote-storage/google-drive))
+and set it with `--local`, so the secret stays out of git:
+
+```bash
+dvc remote modify --local gdrive gdrive_client_id <client-id>
+dvc remote modify --local gdrive gdrive_client_secret <client-secret>
+```
+
+To retrain, also pull the training data:
+
+```bash
+dvc pull data/kaggle.dvc Model/sentiment_dataset.csv.dvc      # about 540 MB
+```
+
+Name the targets as above. A plain `dvc pull` also asks for the training outputs in `artifacts/`, which are not in
+the remote; rebuild those with `dvc repro`.
 
 ## Data and experiment versioning
 
 - **DVC.** It versions the raw data and the training outputs (`dvc.yaml`, `dvc.lock`, `params.yaml`).
-  The large files are not in git and there is no DVC remote: they are shared as zips (see above),
-  and DVC checks them against the md5 values in the `.dvc` files.
+  The large files are not in git: they are in the Google Drive remote (see above), and DVC checks them
+  against the md5 values in the `.dvc` files.
 - **MLflow** (`mlflow.db` + `mlruns/`) has two experiments:
   - `sentiment-comparison`: the DVC pipeline runs (5 models).
   - `avis-clients`: one run per served model, built by `python avis-clients/nlp/log_mlflow.py`.
@@ -94,7 +112,7 @@ cp .env.example .env                 # change the secrets
 docker compose up -d --build         # app http://localhost:8501 · API docs http://localhost:8100/docs
 ```
 
-The model weights come from `sentimentAI-models.zip` (see above).
+The model weights come from the DVC remote (see above).
 Dev users: `admin` / `ADMIN_PASSWORD`, `analyst` / `ANALYST_PASSWORD` (from `.env`).
 
 To rebuild the ML pipeline:
