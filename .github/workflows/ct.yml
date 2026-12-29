@@ -22,8 +22,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install scikit-learn==1.7.2 numpy==2.5.5 scipy==1.18.1 joblib==1.5.1 pandas pyyaml
-      - name: Contrôle qualité du modèle actif
-        run: python avis-clients/nlp/quality_gate.py
+      - name: Contrôle qualité du modèle servi en ligne
+        # The registry default (XLM-R v3) is not in git; the hosted app serves this ensemble, whose v4 files are.
+        run: python avis-clients/nlp/quality_gate.py --version sentiment-ensemble-v4
       - name: Réentraîner
         if: env.TRAIN_DATA_URL != ''
         run: |
