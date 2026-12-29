@@ -29,6 +29,8 @@ jobs:
           pip install -r /tmp/requirements.txt
       - run: python -m pytest tests -q
         working-directory: avis-clients/backend
+        env:
+          ACTIVE_MODEL: sentiment-ensemble-v4  # its v4 files are in git: the real-model tests run instead of skipping
 
   frontend:
     name: Tests interface

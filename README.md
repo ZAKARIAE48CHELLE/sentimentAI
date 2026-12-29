@@ -57,17 +57,15 @@ Known limitation: the French data has no neutral class. Neutral French sentences
 
 ## Getting the data and model files
 
-The large files are not in git. They are in a private Google Drive folder that DVC uses as its remote
-(set in `.dvc/config`). Ask yasmineisak to share the folder with your Google account, then pull the model
-weights the app serves:
+The v4 models (`sentiment-v4`, `sentiment-logreg-v4`, used by `sentiment-ensemble-v4`) are in git, so a clone
+can classify right away. The other large files are in a private Google Drive folder that DVC uses as its remote
+(set in `.dvc/config`). Ask yasmineisak to share the folder with your Google account, then pull XLM-R v3:
 
 ```bash
 git clone https://github.com/ZAKARIAE48CHELLE/sentimentAI.git
 cd sentimentAI
 pip install "dvc[gdrive]"
-dvc pull avis-clients/models/sentiment-xlmr-v3/hf.dvc \
-         avis-clients/models/sentiment-v4/pipeline.joblib.dvc \
-         avis-clients/models/sentiment-logreg-v4/pipeline.joblib.dvc     # about 1.2 GB
+dvc pull avis-clients/models/sentiment-xlmr-v3/hf.dvc     # about 1.1 GB
 ```
 
 DVC opens a browser for the Google sign-in the first time. If Google blocks DVC's default app, create your own

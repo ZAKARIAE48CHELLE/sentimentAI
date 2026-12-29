@@ -1,4 +1,6 @@
 """T1/T2/T3 with the real served model. Skipped when models/registry.json is absent."""
+import os
+
 import pytest
 
 from conftest import ROOT
@@ -21,7 +23,7 @@ def _active_has_weights():
     if not reg_path.exists():
         return False
     reg = json.loads(reg_path.read_text(encoding="utf-8"))
-    active = reg.get("active")
+    active = os.getenv("ACTIVE_MODEL") or reg.get("active")  # same rule as app.config.active_version
     return bool(active) and _has_weights(ROOT / "models" / active)
 
 
@@ -33,7 +35,7 @@ pytestmark = [pytest.mark.real_model,
 @pytest.fixture(scope="module")
 def predictor():
     from avis_nlp.predictor import SentimentPredictor
-    return SentimentPredictor(ROOT / "models")
+    return SentimentPredictor(ROOT / "models", os.getenv("ACTIVE_MODEL"))
 
 
 @pytest.mark.parametrize("text,label", [
