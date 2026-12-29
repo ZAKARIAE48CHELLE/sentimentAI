@@ -9,6 +9,7 @@ from avis_ui.config import COLORS
 from avis_ui.fmt import esc, num
 from avis_ui.session import call
 from avis_ui.twin.interpret import MIN_REVIEWS, interpret
+from avis_ui.twin.morocco import OUTLINE
 from avis_ui.widgets import OBSERVED, api_errors, kpis, percent_columns
 
 METRICS = {"negatif": "Avis négatifs", "positif": "Avis positifs", "neutre": "Avis neutres"}
@@ -16,7 +17,8 @@ SCALES = {"negatif": [[0, "#fde68a"], [0.5, "#fb7185"], [1, "#be123c"]], "positi
           "neutre": [[0, "#fef9c3"], [0.5, "#fbbf24"], [1, "#b45309"]]}
 HALOS = ((2.8, 0.09), (2.0, 0.15), (1.45, 0.25))  # soft circles behind each city give the heat effect
 TYPING_S = 0.012
-ZOOMS = {"Monde": None, "Maroc": ((26, 37), (-14, 2)), "Europe": ((35, 58), (-12, 32))}  # (latitudes, longitudes)
+LAND, COAST = "#1e293b", "#64748b"
+ZOOMS = {"Monde": None, "Maroc": ((20, 37), (-18, 1)), "Europe": ((35, 58), (-12, 32))}  # (latitudes, longitudes)
 
 
 def figure(cities: list[dict], label: str, zoom: str = "Monde") -> go.Figure:
@@ -27,6 +29,10 @@ def figure(cities: list[dict], label: str, zoom: str = "Monde") -> go.Figure:
     where = {"lat": [c["lat"] for c in cities], "lon": [c["lon"] for c in cities]}
     color = {"color": values, "colorscale": SCALES[label], "cmin": low, "cmax": high if high > low else low + 1}
     fig = go.Figure()
+    # Morocco as one country: this shape covers the border that Plotly draws across the Sahara. First trace, so cities stay on top.
+    lon, lat = zip(*OUTLINE[50 if ZOOMS[zoom] else 110])
+    fig.add_trace(go.Scattergeo(lon=lon, lat=lat, mode="lines", fill="toself", fillcolor=LAND, line={"color": COAST, "width": 1},
+                                hoverinfo="skip"))
     for factor, opacity in HALOS:
         fig.add_trace(go.Scattergeo(**where, mode="markers", hoverinfo="skip",
                                     marker={**color, "size": [s * factor for s in sizes], "opacity": opacity, "line": {"width": 0}}))
@@ -35,8 +41,8 @@ def figure(cities: list[dict], label: str, zoom: str = "Monde") -> go.Figure:
     fig.add_trace(go.Scattergeo(**where, mode="markers", text=hover, hovertemplate="%{text}<extra></extra>",
                                 marker={**color, "size": sizes, "line": {"width": 1, "color": "white"},
                                         "colorbar": {"title": {"text": "%"}, "thickness": 12, "len": 0.75, "x": 0.99}}))
-    fig.update_geos(projection_type="natural earth", showland=True, landcolor="#1e293b", showocean=True, oceancolor="#0b1220",
-                    showcountries=True, countrycolor="#475569", showcoastlines=True, coastlinecolor="#64748b", showframe=False,
+    fig.update_geos(projection_type="natural earth", showland=True, landcolor=LAND, showocean=True, oceancolor="#0b1220",
+                    showcountries=True, countrycolor="#475569", showcoastlines=True, coastlinecolor=COAST, showframe=False,
                     bgcolor="#0b1220", lataxis_range=[-58, 80])
     if box := ZOOMS[zoom]:
         fig.update_geos(projection_type="mercator", lataxis_range=list(box[0]), lonaxis_range=list(box[1]), resolution=50)
