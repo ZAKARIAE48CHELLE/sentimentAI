@@ -1,0 +1,5 @@
+outs:
+- md5: 240d67c16ec0c5b11c3fc17ff487f119
+  size: 82465
+  hash: md5
+  path: darija_neutral_test.csv

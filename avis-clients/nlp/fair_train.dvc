@@ -1,0 +1,6 @@
+outs:
+- md5: 0c447aedf698e56b8c2b4ecca5026ca7.dir
+  size: 21083215
+  nfiles: 3
+  hash: md5
+  path: fair_train

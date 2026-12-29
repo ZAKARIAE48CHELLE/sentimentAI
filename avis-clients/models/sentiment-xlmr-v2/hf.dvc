@@ -1,0 +1,6 @@
+outs:
+- md5: 46fb235e37fd844f775caec01e258a90.dir
+  size: 1129312855
+  nfiles: 5
+  hash: md5
+  path: hf
