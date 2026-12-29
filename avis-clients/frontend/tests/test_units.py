@@ -75,3 +75,17 @@ def test_simulated_analyst_ranks_only_cities_with_enough_reviews():
     assert hot.index("Rouge") < hot.index("Verte") and "Rare" not in hot
     assert "Priorité à **Rouge**" in reading and "au hasard" in reading
     assert "rien à interpréter" in interpret([])
+
+
+@pytest.mark.parametrize("zoom", ["Monde", "Maroc", "Europe"])
+def test_morocco_is_drawn_as_one_country(zoom):
+    from avis_ui.twin.heatmap import LAND, ZOOMS, figure
+
+    shares = {"negatif": 50, "positif": 30, "neutre": 20}
+    shape = figure([{"city": "Rabat", "country": "Maroc", "lat": 34.02, "lon": -6.84, "total": 3, "shares": shares}], "negatif", zoom).data[0]
+    assert (shape.fill, shape.fillcolor) == ("toself", LAND)  # opaque and first: hides Plotly's Sahara border, stays under the cities
+    assert (shape.lon[0], shape.lat[0]) == (shape.lon[-1], shape.lat[-1])
+    assert min(shape.lat) < 21 and max(shape.lat) > 35  # Lagouira to Tangier
+    assert not any(27.6 < lat < 27.7 and -13 < lon < -8.7 for lon, lat in zip(shape.lon, shape.lat))  # no point along that border
+    (south, north), (west, east) = ZOOMS["Maroc"]
+    assert south < min(shape.lat) and max(shape.lat) < north and west < min(shape.lon) and max(shape.lon) < east

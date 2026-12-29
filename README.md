@@ -57,17 +57,15 @@ Known limitation: the French data has no neutral class. Neutral French sentences
 
 ## Getting the data and model files
 
-The large files are not in git. They are in a private Google Drive folder that DVC uses as its remote
-(set in `.dvc/config`). Ask yasmineisak to share the folder with your Google account, then pull the model
-weights the app serves:
+The v4 models (`sentiment-v4`, `sentiment-logreg-v4`, used by `sentiment-ensemble-v4`) are in git, so a clone
+can classify right away. The other large files are in a private Google Drive folder that DVC uses as its remote
+(set in `.dvc/config`). Ask yasmineisak to share the folder with your Google account, then pull XLM-R v3:
 
 ```bash
 git clone https://github.com/ZAKARIAE48CHELLE/sentimentAI.git
 cd sentimentAI
 pip install "dvc[gdrive]"
-dvc pull avis-clients/models/sentiment-xlmr-v3/hf.dvc \
-         avis-clients/models/sentiment-v4/pipeline.joblib.dvc \
-         avis-clients/models/sentiment-logreg-v4/pipeline.joblib.dvc     # about 1.2 GB
+dvc pull avis-clients/models/sentiment-xlmr-v3/hf.dvc     # about 1.1 GB
 ```
 
 DVC opens a browser for the Google sign-in the first time. If Google blocks DVC's default app, create your own
@@ -133,6 +131,35 @@ cd frontend && pip install -r requirements-dev.txt && python -m pytest tests -q
 The app itself (API, roles, CSV rules, Digital Twin and the T1–T8 test map) is documented in
 [avis-clients/README.md](avis-clients/README.md). The shared contract is in
 [avis-clients/CONTRACT.md](avis-clients/CONTRACT.md).
+
+## Publish on Streamlit Community Cloud
+
+Streamlit Community Cloud runs one Streamlit script, so the root `streamlit_app.py` starts the API inside the
+same process and then runs the interface (the Docker image does the same with `avis-clients/deploy/start.sh`).
+It installs the root `requirements.txt` (no PyTorch: XLM-R does not fit in Cloud's memory) and serves
+`sentiment-ensemble-v4`, whose two v4 files are in git.
+
+Create the app once at https://share.streamlit.io with:
+
+| Setting | Value |
+|---|---|
+| Repository | `ZAKARIAE48CHELLE/sentimentAI` |
+| Branch | `main` |
+| Main file path | `streamlit_app.py` |
+| Python version (Advanced settings) | 3.13 |
+
+Then, under **Advanced settings → Secrets**, enter (choose your own values; the app refuses to start without them):
+
+```toml
+JWT_SECRET = "a long random string, 32 characters or more"
+ADMIN_PASSWORD = "..."
+ANALYST_PASSWORD = "..."
+# optional: DATABASE_URL = "postgresql://..."   # without it, data is in SQLite and lost on each redeploy
+# optional: ACTIVE_MODEL = "sentiment-v4"        # default: sentiment-ensemble-v4
+```
+
+**CI/CD:** CI (`.github/workflows/ci.yml`) tests every pull request and every push to `main`; Streamlit Cloud
+redeploys by itself after each push to `main`. So merge only pull requests whose CI is green.
 
 ## Repository layout
 

@@ -83,3 +83,10 @@ def test_models_info(client, analyst_h):
     r = client.get("/models/info", headers=analyst_h)
     assert r.status_code == 200
     assert {"active_version", "loaded", "labels", "trained_at", "metrics"} <= set(r.json())
+
+
+def test_active_model_env_overrides_registry(client, analyst_h, monkeypatch):
+    monkeypatch.setenv("ACTIVE_MODEL", "sentiment-v4")
+    r = client.get("/models/info", headers=analyst_h)
+    assert r.json()["active_version"] == "sentiment-v4"
+    assert [v["version"] for v in r.json()["versions"] if v["active"]] == ["sentiment-v4"]

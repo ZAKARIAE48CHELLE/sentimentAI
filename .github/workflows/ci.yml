@@ -29,6 +29,8 @@ jobs:
           pip install -r /tmp/requirements.txt
       - run: python -m pytest tests -q
         working-directory: avis-clients/backend
+        env:
+          ACTIVE_MODEL: sentiment-ensemble-v4  # its v4 files are in git: the real-model tests run instead of skipping
 
   frontend:
     name: Tests interface
@@ -65,3 +67,31 @@ jobs:
           done
           docker logs app
           exit 1
+
+  streamlit-cloud:
+    name: App Streamlit Cloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install (what Streamlit Community Cloud installs)
+        run: pip install -r requirements.txt
+      - name: Démarrer comme Streamlit Cloud et vérifier
+        env:
+          JWT_SECRET: ci-only-secret-0123456789abcdef0123456789
+          ADMIN_PASSWORD: ci-only-admin
+          ANALYST_PASSWORD: ci-only-analyst
+        run: |
+          python - <<'PY'
+          import urllib.request
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("streamlit_app.py", default_timeout=300).run()
+          assert not at.exception, at.exception
+          assert at.title[0].value == "Avis clients", [t.value for t in at.title]
+          urllib.request.urlopen("http://127.0.0.1:8100/health", timeout=5)
+          print("Streamlit Cloud entry point OK")
+          PY

@@ -3,13 +3,13 @@ classified by the served SVM, then every twin feature exercised. Skipped when th
 import csv
 import io
 import json
+import os
 
 import pytest
 from conftest import ROOT, upload
 
 _REG = json.loads((ROOT / "models" / "registry.json").read_text(encoding="utf-8"))
-ACTIVE = _REG["active"]  # whichever model the registry serves
-OTHER = next((v["version"] for v in _REG["versions"] if v["version"] != ACTIVE), ACTIVE)
+ACTIVE = os.getenv("ACTIVE_MODEL") or _REG["active"]  # whichever model the app serves (same rule as app.config)
 
 def _has_weights(path):
     if (path / "pipeline.joblib").exists() or (path / "hf" / "config.json").exists():
@@ -21,6 +21,8 @@ def _has_weights(path):
             return all(_has_weights(ROOT / "models" / m["version"]) for m in cfg.get("members", []))
     return False
 
+
+OTHER = next((v["version"] for v in _REG["versions"] if v["version"] != ACTIVE and _has_weights(ROOT / "models" / v["version"])), ACTIVE)
 
 pytestmark = [pytest.mark.real_model,
               pytest.mark.skipif(not _has_weights(ROOT / "models" / ACTIVE) or OTHER == ACTIVE, reason="active model weights missing"),

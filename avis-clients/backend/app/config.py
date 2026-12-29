@@ -37,5 +37,10 @@ def registry() -> dict:
         return {}
 
 
+def active_version() -> str | None:
+    """ACTIVE_MODEL overrides the registry's default, e.g. on a host where XLM-R does not fit in memory."""
+    return os.getenv("ACTIVE_MODEL") or registry().get("active")
+
+
 def available_versions() -> list[str]:
     return [v["version"] for v in registry().get("versions", [])]

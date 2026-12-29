@@ -1,4 +1,6 @@
 """Entry point: sign-in gate and navigation. Run with `streamlit run streamlit_app.py`."""
+from pathlib import Path
+
 import streamlit as st
 
 from avis_ui import style
@@ -9,6 +11,7 @@ from avis_ui.widgets import show_error
 
 st.set_page_config(page_title="Avis clients", page_icon=":material/reviews:", layout="wide")
 style.apply()
+PAGES = Path(__file__).parent / "app_pages"  # absolute: the app is also launched from the repo root (Streamlit Cloud)
 
 
 def login_form() -> None:
@@ -46,22 +49,22 @@ def user_panel() -> None:
 
 
 pages = [
-    st.Page("app_pages/classer.py", title="Classer un avis", icon=":material/rate_review:", default=True,
+    st.Page(PAGES / "classer.py", title="Classer un avis", icon=":material/rate_review:", default=True,
             help="Analysez le sentiment d'un avis ou comparez les modèles."),
-    st.Page("app_pages/import_csv.py", title="Import CSV", icon=":material/upload_file:", url_path="import",
+    st.Page(PAGES / "import_csv.py", title="Import CSV", icon=":material/upload_file:", url_path="import",
             help="Classez un fichier CSV d'avis en une fois."),
-    st.Page("app_pages/statistiques.py", title="Statistiques", icon=":material/bar_chart:",
+    st.Page(PAGES / "statistiques.py", title="Statistiques", icon=":material/bar_chart:",
             help="Répartition et évolution du sentiment sur les avis observés."),
-    st.Page("app_pages/jumeau.py", title="Jumeau numérique", icon=":material/sync:",
+    st.Page(PAGES / "jumeau.py", title="Jumeau numérique", icon=":material/sync:",
             help="État observé, tendance projetée, alertes et scénarios hypothétiques."),
-    st.Page("app_pages/historique.py", title="Historique", icon=":material/history:",
+    st.Page(PAGES / "historique.py", title="Historique", icon=":material/history:",
             help="Toutes les prédictions enregistrées, filtrables et exportables."),
-    st.Page("app_pages/modele.py", title="Modèle", icon=":material/model_training:",
+    st.Page(PAGES / "modele.py", title="Modèle", icon=":material/model_training:",
             help="Performances des versions de modèle sur le même jeu de test."),
 ]
 signed_in = current_user() is not None
 if is_admin() or not signed_in:  # signed out: registered (hidden) so that a bookmarked URL still opens after sign-in
-    pages.append(st.Page("app_pages/utilisateurs.py", title="Utilisateurs", icon=":material/group:",
+    pages.append(st.Page(PAGES / "utilisateurs.py", title="Utilisateurs", icon=":material/group:",
                          help="Comptes et rôles des personnes qui utilisent l'outil."))
 
 page = st.navigation(pages, position="sidebar" if signed_in else "hidden")
