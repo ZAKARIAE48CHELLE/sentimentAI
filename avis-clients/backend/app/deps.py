@@ -31,7 +31,7 @@ def load_predictor(version: str | None = None):
                     sys.path.insert(0, str(config.AVIS_NLP_PATH))
                 from avis_nlp.predictor import SentimentPredictor
 
-                _predictors[key] = SentimentPredictor(config.MODELS_DIR, version)
+                _predictors[key] = SentimentPredictor(config.MODELS_DIR, version or config.active_version())
             except Exception as e:  # ImportError, ModelUnavailable, corrupt file...
                 raise ApiError(503, f"Modèle indisponible ({type(e).__name__})", "MODEL_UNAVAILABLE") from e
     return _predictors[key]

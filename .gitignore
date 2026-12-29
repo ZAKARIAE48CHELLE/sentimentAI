@@ -68,3 +68,6 @@ Model/test_errors_for_review.csv
 pyrefly.toml
 sentimentAI-share/
 avis-clients/backend/avis.db
+
+# Streamlit secrets (typed into Streamlit Cloud, never committed)
+.streamlit/secrets.toml

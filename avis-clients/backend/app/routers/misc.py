@@ -38,7 +38,7 @@ def _version_metrics(version: str) -> dict:
 
 @router.get("/models/info", response_model=ModelInfoOut, responses={k: ERRORS[k] for k in (401, 500)})
 def models_info(_: User = Depends(deps.get_current_user)):
-    active = _json(config.MODELS_DIR / "registry.json").get("active")
+    active = config.active_version()
     cfg = _json(config.MODELS_DIR / active / "config.json") if active else {}
     metrics = _version_metrics(active) if active else {}
     versions = [{"version": v["version"], "classifier": v.get("classifier"), "trained_at": v.get("trained_at"),

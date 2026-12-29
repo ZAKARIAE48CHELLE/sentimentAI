@@ -134,6 +134,35 @@ The app itself (API, roles, CSV rules, Digital Twin and the T1–T8 test map) is
 [avis-clients/README.md](avis-clients/README.md). The shared contract is in
 [avis-clients/CONTRACT.md](avis-clients/CONTRACT.md).
 
+## Publish on Streamlit Community Cloud
+
+Streamlit Community Cloud runs one Streamlit script, so the root `streamlit_app.py` starts the API inside the
+same process and then runs the interface (the Docker image does the same with `avis-clients/deploy/start.sh`).
+It installs the root `requirements.txt` (no PyTorch: XLM-R does not fit in Cloud's memory) and serves
+`sentiment-ensemble-v4`, whose two v4 files are in git.
+
+Create the app once at https://share.streamlit.io with:
+
+| Setting | Value |
+|---|---|
+| Repository | `ZAKARIAE48CHELLE/sentimentAI` |
+| Branch | `main` |
+| Main file path | `streamlit_app.py` |
+| Python version (Advanced settings) | 3.13 |
+
+Then, under **Advanced settings → Secrets**, enter (choose your own values; the app refuses to start without them):
+
+```toml
+JWT_SECRET = "a long random string, 32 characters or more"
+ADMIN_PASSWORD = "..."
+ANALYST_PASSWORD = "..."
+# optional: DATABASE_URL = "postgresql://..."   # without it, data is in SQLite and lost on each redeploy
+# optional: ACTIVE_MODEL = "sentiment-v4"        # default: sentiment-ensemble-v4
+```
+
+**CI/CD:** CI (`.github/workflows/ci.yml`) tests every pull request and every push to `main`; Streamlit Cloud
+redeploys by itself after each push to `main`. So merge only pull requests whose CI is green.
+
 ## Repository layout
 
 | Path | What |
